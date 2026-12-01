@@ -1,0 +1,306 @@
+@echo off
+setlocal EnableExtensions EnableDelayedExpansion
+chcp 65001 >nul
+title Parcial Sistemas Operativos - Diagnostico y Auditoria W10 Pro
+
+rem ============================================================================
+rem  SECCION 1: PARAMETROS EDITABLES PARA EL PARCIAL (MODIFICAR SOLO AQUI)
+rem ============================================================================
+
+rem --- 1.1 Identificacion del estudiante y del parcial ---
+set "GRUPO=GR01"
+set "APELLIDO=Cabarcas"
+set "PRIMER_NOMBRE=Keiner"
+set "FECHA_PARCIAL=30Nov2026"
+set "ESTUDIANTE=KEINER CABARCAS REALES"
+
+rem --- 1.2 Nomenclatura de carpeta y archivos (Punto 4.2) ---
+rem Ruta resultante: /2026_2/GR01/CabarcasKeiner_30Nov2026/datos_<Usuario>.txt
+set "USER_CLEAN=%USERNAME: =_%"
+set "PC_CLEAN=%COMPUTERNAME: =_%"
+set "BASE_NAME=%APELLIDO%%PRIMER_NOMBRE%_%FECHA_PARCIAL%"
+set "PREFIJO_TXT=datos_"
+set "TXT_NAME=%PREFIJO_TXT%%USER_CLEAN%.txt"
+set "BAT_NAME=%BASE_NAME%.bat"
+
+rem --- 1.3 Credenciales y rutas FTP (cambiar aqui si el profe rota clave/usuario) ---
+set "FTP_HOST=82.25.87.225"
+set "FTP_PORT=21"
+set "FTP_USER=CAMBIAR_USUARIO_FTP"
+set "FTP_PASS=CAMBIAR_CLAVE_FTP"
+set "FTP_RAIZ=/2026_2"
+set "TIMEOUT_FTP=15"
+rem En 1 te pide confirmar/ingresar usuario y clave al iniciar sin editar el archivo:
+set "PEDIR_CREDENCIALES_AL_INICIAR=1"
+
+if "%PEDIR_CREDENCIALES_AL_INICIAR%"=="1" (
+    echo --- CONFIGURACION FTP RAPIDA ^(Enter para dejar el valor actual^) ---
+    set /p "FTP_USER=Usuario FTP [%FTP_USER%]: "
+    set /p "FTP_PASS=Clave FTP   [%FTP_PASS%]: "
+    set /p "FTP_RAIZ=Raiz FTP    [%FTP_RAIZ%]: "
+    set /p "GRUPO=Grupo       [%GRUPO%]: "
+)
+
+set "FTP_BASE=%FTP_RAIZ%/%GRUPO%"
+set "FTP_DEST=ftp://%FTP_HOST%:%FTP_PORT%%FTP_BASE%/%BASE_NAME%"
+
+rem --- 1.4 Rutas locales en la VM ---
+set "BASE_DIR=%~dp0"
+set "CARPETA_LOCAL=C:\Parcial_SO_%GRUPO%"
+set "NOMBRE_PS1=Controles_Windows10_30_Aux.ps1"
+set "PS_AUX_ORIGEN=%BASE_DIR%%NOMBRE_PS1%"
+set "PS_AUX_LOCAL=%CARPETA_LOCAL%\%NOMBRE_PS1%"
+set "ARCHIVO_TXT=%CARPETA_LOCAL%\%TXT_NAME%"
+set "SCRIPT_COPIA=%CARPETA_LOCAL%\%BAT_NAME%"
+set "DIR_30=%CARPETA_LOCAL%\Auditoria_30"
+
+rem --- 1.5 Interruptores de modulos (1 = Activo, 0 = Desactivado) ---
+set "INCLUIR_7_GRUPOS=1"
+set "INCLUIR_30_CONTROLES=1"
+set "INCLUIR_TRACERT=0"
+set "ENVIAR_FTP=1"
+set "SUBIR_BAT=1"
+set "SUBIR_ANEXOS_30=0"
+set "ENVIAR_IMAGENES=0"
+set "IMG_ESCRITORIO=imagen1.jpg"
+set "IMG_IMAGENES=imagen2.jpg"
+
+rem --- 1.6 Control de ciclo (MODO_BUCLE=1 repite cada INTERVALO segundos; 0 = 1 vez) ---
+set "MODO_BUCLE=1"
+set "INTERVALO=30"
+
+rem ============================================================================
+rem  SECCION 2: PREPARACION DE CARPETAS Y ARCHIVOS LOCALES
+rem ============================================================================
+if not exist "%CARPETA_LOCAL%" mkdir "%CARPETA_LOCAL%"
+if not exist "%CARPETA_LOCAL%" (
+    echo [ERROR] No se pudo crear "%CARPETA_LOCAL%".
+    pause
+    exit /b 1
+)
+if not exist "%DIR_30%" mkdir "%DIR_30%"
+
+copy /Y "%~f0" "%SCRIPT_COPIA%" >nul
+if exist "%PS_AUX_ORIGEN%" copy /Y "%PS_AUX_ORIGEN%" "%PS_AUX_LOCAL%" >nul
+
+set "CICLO=0"
+
+:BUCLE
+set /a CICLO+=1
+cls
+echo ========================================================================
+echo  PARCIAL SISTEMAS OPERATIVOS - WINDOWS 10 PRO (Ciclo #%CICLO%)
+echo ========================================================================
+echo  Identificador : %BASE_NAME%
+echo  Estudiante    : %ESTUDIANTE%
+echo  Carpeta local : %CARPETA_LOCAL%
+echo  Destino FTP   : %FTP_DEST%
+echo ========================================================================
+echo.
+
+rem Encabezado del informe consolidado
+(
+    echo ======================================================================
+    echo  INFORME CONSOLIDADO - PARCIAL SISTEMAS OPERATIVOS ^(WINDOWS 10 PRO^)
+    echo ======================================================================
+    echo Identificador : %BASE_NAME%
+    echo Grupo         : %GRUPO%
+    echo Estudiante    : %ESTUDIANTE%
+    echo Equipo        : %COMPUTERNAME%
+    echo Usuario       : %USERNAME%
+    echo Dominio       : %USERDOMAIN%
+    echo Fecha         : %DATE%
+    echo Hora          : %TIME%
+    echo Ciclo         : %CICLO%
+    echo.
+) > "%ARCHIVO_TXT%"
+
+rem ============================================================================
+rem  SECCION 3: DIAGNOSTICO DE 7 GRUPOS (BASE: Diagnostico_7_Grupos_Basico.bat)
+rem ============================================================================
+if "%INCLUIR_7_GRUPOS%"=="1" (
+    echo [1/3] Ejecutando Diagnostico de 7 Grupos...
+
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo GRUPO 1 - IDENTIFICACION DEL EQUIPO >> "%ARCHIVO_TXT%"
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo Usuario: %USERNAME% >> "%ARCHIVO_TXT%"
+    echo Equipo: %COMPUTERNAME% >> "%ARCHIVO_TXT%"
+    echo Dominio: %USERDOMAIN% >> "%ARCHIVO_TXT%"
+    echo Fecha: %DATE% >> "%ARCHIVO_TXT%"
+    echo Hora: %TIME% >> "%ARCHIVO_TXT%"
+    echo Perfil: %USERPROFILE% >> "%ARCHIVO_TXT%"
+    echo Sistema ^(OS^): %OS% >> "%ARCHIVO_TXT%"
+
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo GRUPO 2 - HARDWARE >> "%ARCHIVO_TXT%"
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo Procesadores logicos: %NUMBER_OF_PROCESSORS% >> "%ARCHIVO_TXT%"
+    echo --- Placa base y serial --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-CimInstance Win32_BaseBoard | Format-List Manufacturer,Product,SerialNumber" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- CPU --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Format-List Name,NumberOfCores,NumberOfLogicalProcessors" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- RAM instalada --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model,@{Name='RAM_GB';Expression={[math]::Round($_.TotalPhysicalMemory/1GB,2)}} | Format-List" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- BIOS --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-CimInstance Win32_BIOS | Format-List SerialNumber" >> "%ARCHIVO_TXT%" 2>&1
+
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo GRUPO 3 - SISTEMA OPERATIVO Y USUARIOS >> "%ARCHIVO_TXT%"
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    ver >> "%ARCHIVO_TXT%"
+    echo Arquitectura de proceso: %PROCESSOR_ARCHITECTURE% >> "%ARCHIVO_TXT%"
+    echo --- Instalacion y ultimo arranque --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-CimInstance Win32_OperatingSystem | Format-List Caption,Version,BuildNumber,OSArchitecture,InstallDate,LastBootUpTime" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Usuarios locales --- >> "%ARCHIVO_TXT%"
+    net user >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Grupo de administradores --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-LocalGroup -SID 'S-1-5-32-544' | Get-LocalGroupMember | Select-Object Name | Format-Table -AutoSize" >> "%ARCHIVO_TXT%" 2>&1
+
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo GRUPO 4 - CONFIGURACION DE RED >> "%ARCHIVO_TXT%"
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo --- IP, mascara, puerta de enlace y DNS --- >> "%ARCHIVO_TXT%"
+    ipconfig /all >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Direcciones MAC --- >> "%ARCHIVO_TXT%"
+    getmac /v >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Rutas --- >> "%ARCHIVO_TXT%"
+    route print >> "%ARCHIVO_TXT%" 2>&1
+    echo --- ARP --- >> "%ARCHIVO_TXT%"
+    arp -a >> "%ARCHIVO_TXT%" 2>&1
+    if "!INCLUIR_TRACERT!"=="1" (
+        echo --- Tracert --- >> "%ARCHIVO_TXT%"
+        tracert -d -h 12 -w 500 8.8.8.8 >> "%ARCHIVO_TXT%" 2>&1
+    )
+
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo GRUPO 5 - CONEXIONES Y PROCESOS >> "%ARCHIVO_TXT%"
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo --- Conexiones TCP ESTABLISHED --- >> "%ARCHIVO_TXT%"
+    netstat -ano -p TCP | findstr /i "ESTABLISHED" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Puertos TCP LISTENING --- >> "%ARCHIVO_TXT%"
+    netstat -ano -p TCP | findstr /i "LISTENING" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Procesos activos --- >> "%ARCHIVO_TXT%"
+    tasklist >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Servicios asociados a procesos --- >> "%ARCHIVO_TXT%"
+    tasklist /svc >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Proceso con mas RAM --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 1 Name,Id,@{Name='RAM_MB';Expression={[math]::Round($_.WorkingSet64/1MB,2)}} | Format-List" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Proceso con mas CPU ^(ventana 2s^) --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "$a=@{}; Get-Process | ForEach-Object {if($_.CPU -ne $null){$a[$_.Id]=$_.CPU}}; $t=Get-Date; Start-Sleep -Seconds 2; $dt=((Get-Date)-$t).TotalSeconds; Get-Process | Where-Object {$a.ContainsKey($_.Id) -and $_.CPU -ne $null} | ForEach-Object {[pscustomobject]@{Proceso=$_.ProcessName;PID=$_.Id;CPU_Porcentaje=[math]::Round((($_.CPU-$a[$_.Id])/$dt)*100/[Environment]::ProcessorCount,2)}} | Sort-Object CPU_Porcentaje -Descending | Select-Object -First 1 | Format-List" >> "%ARCHIVO_TXT%" 2>&1
+
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo GRUPO 6 - SERVICIOS DE CONEXION >> "%ARCHIVO_TXT%"
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo --- TELNET ^(23^) --- >> "%ARCHIVO_TXT%"
+    where telnet >> "%ARCHIVO_TXT%" 2>&1
+    sc query TlntSvr >> "%ARCHIVO_TXT%" 2>&1
+    netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":23 *" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- FTP ^(21^) --- >> "%ARCHIVO_TXT%"
+    where ftp >> "%ARCHIVO_TXT%" 2>&1
+    sc query FTPSVC >> "%ARCHIVO_TXT%" 2>&1
+    netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":21 *" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- SSH / SFTP ^(22^) --- >> "%ARCHIVO_TXT%"
+    where ssh >> "%ARCHIVO_TXT%" 2>&1
+    where sftp >> "%ARCHIVO_TXT%" 2>&1
+    sc query sshd >> "%ARCHIVO_TXT%" 2>&1
+    netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":22 *" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- RDP ^(3389^) --- >> "%ARCHIVO_TXT%"
+    reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections >> "%ARCHIVO_TXT%" 2>&1
+    sc query TermService >> "%ARCHIVO_TXT%" 2>&1
+    netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":3389 *" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- SMB ^(445^) --- >> "%ARCHIVO_TXT%"
+    sc query LanmanServer >> "%ARCHIVO_TXT%" 2>&1
+    netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":445 *" >> "%ARCHIVO_TXT%" 2>&1
+
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo GRUPO 7 - ALMACENAMIENTO E INICIO >> "%ARCHIVO_TXT%"
+    echo ================================================== >> "%ARCHIVO_TXT%"
+    echo --- Discos y espacio libre --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Select-Object DeviceID,@{Name='Total_GB';Expression={[math]::Round($_.Size/1GB,2)}},@{Name='Libre_GB';Expression={[math]::Round($_.FreeSpace/1GB,2)}} | Format-Table -AutoSize" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Tamano de Mis Imagenes --- >> "%ARCHIVO_TXT%"
+    powershell -NoProfile -Command "$p=[Environment]::GetFolderPath('MyPictures'); if(Test-Path -LiteralPath $p){$s=Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum; 'Carpeta: '+$p; 'Archivos: '+$s.Count; 'Tamano_MB: '+[math]::Round($s.Sum/1MB,2)}else{'Carpeta no encontrada'}" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Inicio automatico ^(registro^) --- >> "%ARCHIVO_TXT%"
+    reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" >> "%ARCHIVO_TXT%" 2>&1
+    reg query "HKLM\Software\Microsoft\Windows\CurrentVersion\Run" >> "%ARCHIVO_TXT%" 2>&1
+    echo --- Sesiones SMB --- >> "%ARCHIVO_TXT%"
+    net session >> "%ARCHIVO_TXT%" 2>&1
+)
+
+rem ============================================================================
+rem  SECCION 4: AUDITORIA DE 30 CONTROLES WINDOWS 10 PRO (AUXILIAR .PS1)
+rem ============================================================================
+if "%INCLUIR_30_CONTROLES%"=="1" (
+    echo [2/3] Ejecutando Auditoria de 30 Controles Windows 10 Pro...
+    if exist "%PS_AUX_LOCAL%" (
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PS_AUX_LOCAL%" -OutputDir "%DIR_30%" -Student "%ESTUDIANTE%" -Group "%GRUPO%"
+        if exist "%DIR_30%\Informe_30_controles.txt" (
+            echo. >> "%ARCHIVO_TXT%"
+            type "%DIR_30%\Informe_30_controles.txt" >> "%ARCHIVO_TXT%"
+        )
+    ) else (
+        echo [AVISO] No se encontro "%PS_AUX_LOCAL%". Se omite bloque de 30 controles.
+        echo. >> "%ARCHIVO_TXT%"
+        echo [AVISO] Auxiliar Controles_Windows10_30_Aux.ps1 no encontrado. >> "%ARCHIVO_TXT%"
+    )
+)
+
+echo. >> "%ARCHIVO_TXT%"
+echo ====================================================================== >> "%ARCHIVO_TXT%"
+echo FIN DEL REPORTE CONSOLIDADO >> "%ARCHIVO_TXT%"
+echo ====================================================================== >> "%ARCHIVO_TXT%"
+
+rem ============================================================================
+rem  SECCION 5: ENVIO AL SERVIDOR FTP DEL CURSO
+rem ============================================================================
+if "%ENVIAR_FTP%"=="1" (
+    echo [3/3] Enviando resultados al servidor FTP...
+
+    curl -s --ftp-pasv --connect-timeout %TIMEOUT_FTP% --ftp-create-dirs -u "%FTP_USER%:%FTP_PASS%" -T "%ARCHIVO_TXT%" "%FTP_DEST%/%TXT_NAME%"
+    if !errorlevel! equ 0 (echo   [OK] Subido %TXT_NAME%) else (echo   [ERR] Fallo subida de %TXT_NAME%)
+
+    if "!SUBIR_BAT!"=="1" (
+        curl -s --ftp-pasv --connect-timeout %TIMEOUT_FTP% --ftp-create-dirs -u "%FTP_USER%:%FTP_PASS%" -T "%SCRIPT_COPIA%" "%FTP_DEST%/%BAT_NAME%"
+        if !errorlevel! equ 0 (echo   [OK] Subido %BAT_NAME%) else (echo   [ERR] Fallo subida de %BAT_NAME%)
+    )
+
+    if "!SUBIR_ANEXOS_30!"=="1" (
+        if exist "%DIR_30%\Matriz_30_controles.csv" (
+            curl -s --ftp-pasv --connect-timeout %TIMEOUT_FTP% --ftp-create-dirs -u "%FTP_USER%:%FTP_PASS%" -T "%DIR_30%\Matriz_30_controles.csv" "%FTP_DEST%/Matriz_30_controles.csv"
+            if !errorlevel! equ 0 echo   [OK] Subido Matriz_30_controles.csv
+        )
+        if exist "%DIR_30%\Variables_SET.txt" (
+            curl -s --ftp-pasv --connect-timeout %TIMEOUT_FTP% --ftp-create-dirs -u "%FTP_USER%:%FTP_PASS%" -T "%DIR_30%\Variables_SET.txt" "%FTP_DEST%/Variables_SET.txt"
+            if !errorlevel! equ 0 echo   [OK] Subido Variables_SET.txt
+        )
+    )
+
+    if "!ENVIAR_IMAGENES!"=="1" (
+        if exist "%USERPROFILE%\Desktop\%IMG_ESCRITORIO%" (
+            curl -s --ftp-pasv --connect-timeout %TIMEOUT_FTP% --ftp-create-dirs -u "%FTP_USER%:%FTP_PASS%" -T "%USERPROFILE%\Desktop\%IMG_ESCRITORIO%" "%FTP_DEST%/Escritorio/%IMG_ESCRITORIO%"
+            if !errorlevel! equ 0 echo   [OK] Subida imagen de Escritorio: %IMG_ESCRITORIO%
+        )
+        if exist "%USERPROFILE%\Pictures\%IMG_IMAGENES%" (
+            curl -s --ftp-pasv --connect-timeout %TIMEOUT_FTP% --ftp-create-dirs -u "%FTP_USER%:%FTP_PASS%" -T "%USERPROFILE%\Pictures\%IMG_IMAGENES%" "%FTP_DEST%/Imagenes/%IMG_IMAGENES%"
+            if !errorlevel! equ 0 echo   [OK] Subida imagen de Imagenes: %IMG_IMAGENES%
+        )
+    )
+)
+
+echo.
+echo Dia:  %DATE%
+echo Hora: %TIME%
+echo Informe local: "%ARCHIVO_TXT%"
+
+if "%MODO_BUCLE%"=="1" (
+    echo.
+    echo Esperando %INTERVALO% segundos para el siguiente ciclo ^(Ctrl+C para detener^)...
+    timeout /t %INTERVALO% /nobreak >nul
+    goto BUCLE
+)
+
+echo.
+echo Proceso finalizado.
+pause
+endlocal
+exit /b 0

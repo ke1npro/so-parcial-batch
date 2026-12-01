@@ -1,0 +1,140 @@
+param([string]$OutputDir = (Join-Path $PSScriptRoot 'Resultados'), [string]$Student='Sin registrar', [string]$Group='SO-01')
+$ErrorActionPreference='Continue'
+New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
+$stamp=Get-Date -Format 'yyyyMMdd_HHmmss'
+$report=Join-Path $OutputDir "Informe_$stamp.txt"
+$csv=Join-Path $OutputDir "Matriz_30_controles_$stamp.csv"
+$envfile=Join-Path $OutputDir "Variables_SET_$stamp.txt"
+$results=New-Object System.Collections.Generic.List[object]
+$notes=New-Object System.Collections.Generic.List[string]
+function Safe([scriptblock]$Script) { try { & $Script } catch { $null } }
+function Add-Check([int]$Id,[string]$Area,[string]$Name,[string]$Status,[string]$Evidence,[string]$Advice) {
+ if ($Status -notin @('CUMPLE','NO CUMPLE','REVISAR')) { $Status='REVISAR' }
+ $results.Add([pscustomobject]@{ID=$Id;Area=$Area;Control=$Name;Estado=$Status;Evidencia=$Evidence;Recomendacion=$Advice})
+}
+function Eval-Bool($value,$expected) { if($null -eq $value){'REVISAR'}elseif([bool]$value -eq [bool]$expected){'CUMPLE'}else{'NO CUMPLE'} }
+function RegDword([string]$Path,[string]$Name) { try { (Get-ItemProperty -LiteralPath $Path -Name $Name -ErrorAction Stop).$Name } catch { $null } }
+function Text($v) { if($null -eq $v){'No disponible'}elseif($v -is [array]){($v -join ', ')}else{"$v"} }
+$admin=Safe { $id=[Security.Principal.WindowsIdentity]::GetCurrent(); ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) }
+$os=Safe { Get-CimInstance Win32_OperatingSystem -ErrorAction Stop }
+$cs=Safe { Get-CimInstance Win32_ComputerSystem -ErrorAction Stop }
+$cpu=Safe { Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1 }
+$board=Safe { Get-CimInstance Win32_BaseBoard -ErrorAction Stop | Select-Object -First 1 }
+$bios=Safe { Get-CimInstance Win32_BIOS -ErrorAction Stop | Select-Object -First 1 }
+$network=@(Safe { Get-NetIPConfiguration -ErrorAction Stop })
+$adapters=@(Safe { Get-NetAdapter -ErrorAction Stop | Where-Object Status -eq Up })
+$ipv4=@(Safe { Get-NetIPAddress -AddressFamily IPv4 -ErrorAction Stop | Where-Object {$_.IPAddress -notlike '169.254*' -and $_.IPAddress -ne '127.0.0.1'} | Select-Object -ExpandProperty IPAddress })
+$ipv6=@(Safe { Get-NetIPAddress -AddressFamily IPv6 -ErrorAction Stop | Where-Object {$_.IPAddress -ne '::1'} | Select-Object -ExpandProperty IPAddress })
+$gateway=@($network | ForEach-Object { $_.IPv4DefaultGateway.NextHop } | Where-Object {$_} | Select-Object -Unique)
+$dns=@($network | ForEach-Object {$_.DNSServer.ServerAddresses} | Where-Object {$_} | Select-Object -Unique)
+$dhcp=@(Safe { Get-NetIPInterface -AddressFamily IPv4 | Where-Object ConnectionState -eq Connected | ForEach-Object {$_.Dhcp} | Select-Object -Unique })
+$envs=Get-ChildItem Env: | Sort-Object Name | ForEach-Object { '{0}={1}' -f $_.Name,$_.Value }
+$envs | Set-Content -LiteralPath $envfile -Encoding UTF8
+$lines=New-Object System.Collections.Generic.List[string]
+$lines.Add('AUDITORIA EDUCATIVA DE WINDOWS 10 PRO - 30 CONTROLES')
+$lines.Add(('='*68))
+$lines.Add("Estudiante: $Student | Grupo: $Group | Fecha: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
+$lines.Add("Administrador: $(Text $admin)")
+$lines.Add('')
+$lines.Add('I. IDENTIFICACION Y VARIABLES DE ENTORNO')
+$info=[ordered]@{
+ 'Usuario'=$env:USERNAME;'Equipo'=$env:COMPUTERNAME;'Dominio'=$env:USERDOMAIN;'Fecha'= (Get-Date -Format 'yyyy-MM-dd');'Hora'=(Get-Date -Format 'HH:mm:ss');
+ 'Perfil'=$env:USERPROFILE;'Sistema (variable OS)'=$env:OS;'Arquitectura'=$env:PROCESSOR_ARCHITECTURE;'Procesador'=$cpu.Name;
+ 'Nucleos CPU'=$cpu.NumberOfCores;'Procesadores logicos'=$cpu.NumberOfLogicalProcessors;'RAM (GB)'=$(if($cs){[math]::Round($cs.TotalPhysicalMemory/1GB,2)}else{'No disponible'});
+ 'Fabricante'=$cs.Manufacturer;'Modelo'=$cs.Model;'Serial placa base'=$board.SerialNumber;'Fabricante placa'=$board.Manufacturer;'Serial BIOS'=$bios.SerialNumber;
+ 'Windows'=$os.Caption;'Version Windows'=$os.Version;'Build Windows'=$os.BuildNumber;'Arquitectura Windows'=$os.OSArchitecture;
+ 'Ultimo arranque'=$os.LastBootUpTime;'Fecha instalacion'=$os.InstallDate;'IPv4'=(Text $ipv4);'IPv6'=(Text $ipv6);
+ 'MAC'=(Text @($adapters | ForEach-Object {$_.MacAddress}));'Gateway'=(Text $gateway);'DNS'=(Text $dns);'DHCP'=(Text $dhcp)
+}
+foreach($k in $info.Keys){$lines.Add(('{0}: {1}' -f $k,(Text $info[$k])))}
+$lines.Add('')
+$lines.Add('II. CONTROLES DE SEGURIDAD (30)')
+# 1-5: OS y protecciones
+$build=0; if($os){$build=[int]$os.BuildNumber}
+Add-Check 1 'Sistema' 'Windows 10 version 22H2' $(if(!$os){'REVISAR'}elseif($os.Caption -notmatch 'Windows 10'){'REVISAR'}elseif($build -ge 19045){'CUMPLE'}else{'NO CUMPLE'}) "Windows=$(Text $os.Caption); build=$build" 'Actualizar a una version soportada del sistema operativo.'
+Add-Check 2 'Sistema' 'Cobertura de soporte de seguridad Windows 10' 'REVISAR' 'El soporte general de Windows 10 finalizo el 2025-10-14; ESU/licenciamiento no verificable de forma fiable con este script.' 'Verificar ESU y boletines de seguridad; planificar migracion a sistema soportado.'
+$hotfix=@(Safe {Get-HotFix -ErrorAction Stop | Sort-Object InstalledOn -Descending})
+$lastfix=$hotfix | Where-Object {$_.InstalledOn} | Select-Object -First 1
+Add-Check 3 'Sistema' 'Actualizaciones recientes (evidencia parcial)' 'REVISAR' "Ultima actualizacion registrada: $(if($lastfix){"$($lastfix.HotFixID) / $($lastfix.InstalledOn)"}else{'No disponible'})" 'Comprobar Windows Update y actualizaciones acumulativas; Get-HotFix no refleja todas las actualizaciones.'
+$fw=Safe {Get-NetFirewallProfile -ErrorAction Stop}
+foreach($entry in @(@(4,'Domain'),@(5,'Private'),@(6,'Public'))){$p=$fw|Where-Object Name -eq $entry[1];Add-Check $entry[0] 'Firewall' "Firewall perfil $($entry[1])" $(if(!$p){'REVISAR'}else{Eval-Bool $p.Enabled $true}) "Enabled=$(Text $p.Enabled)" 'Habilitar el firewall y revisar reglas de entrada.'}
+$def=Safe {Get-MpComputerStatus -ErrorAction Stop}
+Add-Check 7 'Defender' 'Antivirus activo' $(if(!$def){'REVISAR'}else{Eval-Bool $def.AntivirusEnabled $true}) "AntivirusEnabled=$(Text $def.AntivirusEnabled)" 'Activar antivirus administrado y actualizado.'
+Add-Check 8 'Defender' 'Proteccion en tiempo real' $(if(!$def){'REVISAR'}else{Eval-Bool $def.RealTimeProtectionEnabled $true}) "RealTimeProtectionEnabled=$(Text $def.RealTimeProtectionEnabled)" 'Habilitar proteccion en tiempo real.'
+Add-Check 9 'Defender' 'Proteccion de comportamiento' $(if(!$def){'REVISAR'}else{Eval-Bool $def.BehaviorMonitorEnabled $true}) "BehaviorMonitorEnabled=$(Text $def.BehaviorMonitorEnabled)" 'Revisar politica antivirus y proteccion conductual.'
+Add-Check 10 'Defender' 'Proteccion contra software potencialmente no deseado' $(if(!$def){'REVISAR'}elseif($def.PUAProtection -eq 1){'CUMPLE'}elseif($def.PUAProtection -eq 0){'NO CUMPLE'}else{'REVISAR'}) "PUAProtection=$(Text $def.PUAProtection)" 'Configurar proteccion PUA de acuerdo con politica institucional.'
+# 11-16: remote/network
+$rdp=RegDword 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' 'fDenyTSConnections'
+Add-Check 11 'Acceso remoto' 'RDP deshabilitado cuando no se necesita' $(if($null -eq $rdp){'REVISAR'}elseif($rdp -eq 1){'CUMPLE'}else{'REVISAR'}) "fDenyTSConnections=$(Text $rdp)" 'Si RDP es necesario, limitar origenes, exigir NLA y aplicar MFA donde proceda.'
+$nla=RegDword 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' 'UserAuthentication'
+Add-Check 12 'Acceso remoto' 'RDP exige NLA si esta habilitado' $(if($rdp -eq 1){'CUMPLE'}elseif($null -eq $nla){'REVISAR'}elseif($nla -eq 1){'CUMPLE'}else{'NO CUMPLE'}) "RDP=$rdp; UserAuthentication=$(Text $nla)" 'Habilitar Network Level Authentication.'
+$smb=Safe {Get-SmbServerConfiguration -ErrorAction Stop}
+Add-Check 13 'SMB' 'Servidor SMBv1 deshabilitado' $(if(!$smb){'REVISAR'}else{Eval-Bool $smb.EnableSMB1Protocol $false}) "EnableSMB1Protocol=$(Text $smb.EnableSMB1Protocol)" 'Deshabilitar SMBv1 tras verificar dependencias.'
+Add-Check 14 'SMB' 'Firma SMB requerida en servidor' $(if(!$smb){'REVISAR'}else{Eval-Bool $smb.RequireSecuritySignature $true}) "RequireSecuritySignature=$(Text $smb.RequireSecuritySignature)" 'Evaluar exigencia de firma SMB segun compatibilidad y politica.'
+$smbclient=Safe {Get-SmbClientConfiguration -ErrorAction Stop}
+Add-Check 15 'SMB' 'Firma SMB requerida en cliente' $(if(!$smbclient){'REVISAR'}else{Eval-Bool $smbclient.RequireSecuritySignature $true}) "RequireSecuritySignature=$(Text $smbclient.RequireSecuritySignature)" 'Evaluar exigencia de firma SMB en el cliente.'
+$winrm=Safe {Get-Service WinRM -ErrorAction Stop}
+Add-Check 16 'Acceso remoto' 'WinRM no expuesto sin necesidad' 'REVISAR' "Servicio WinRM=$(Text $winrm.Status); inicio=$(Text $winrm.StartType)" 'Confirmar necesidad, listeners, reglas de firewall y autenticacion.'
+# 17-22: accounts, UAC
+$uac=RegDword 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'EnableLUA'
+Add-Check 17 'Cuentas' 'UAC habilitado' $(if($null -eq $uac){'REVISAR'}elseif($uac -eq 1){'CUMPLE'}else{'NO CUMPLE'}) "EnableLUA=$(Text $uac)" 'Habilitar Control de cuentas de usuario.'
+$consent=RegDword 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'ConsentPromptBehaviorAdmin'
+Add-Check 18 'Cuentas' 'UAC solicita confirmacion al administrador' $(if($null -eq $consent){'REVISAR'}elseif($consent -eq 0){'NO CUMPLE'}else{'CUMPLE'}) "ConsentPromptBehaviorAdmin=$(Text $consent)" 'Configurar elevacion administrativa con confirmacion o credenciales.'
+$secure=RegDword 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'PromptOnSecureDesktop'
+Add-Check 19 'Cuentas' 'UAC usa escritorio seguro' $(if($null -eq $secure){'REVISAR'}elseif($secure -eq 1){'CUMPLE'}else{'NO CUMPLE'}) "PromptOnSecureDesktop=$(Text $secure)" 'Habilitar el escritorio seguro para avisos de UAC.'
+$accounts=Safe {Get-LocalUser -ErrorAction Stop}
+$guest=$accounts|Where-Object {$_.SID.Value -match '-501$'}|Select-Object -First 1
+Add-Check 20 'Cuentas' 'Cuenta Invitado deshabilitada' $(if(!$guest){'REVISAR'}else{Eval-Bool $guest.Enabled $false}) "Guest enabled=$(Text $guest.Enabled)" 'Mantener deshabilitada la cuenta Invitado.'
+$builtinAdmin=$accounts|Where-Object {$_.SID.Value -match '-500$'}|Select-Object -First 1
+Add-Check 21 'Cuentas' 'Administrador integrado deshabilitado' $(if(!$builtinAdmin){'REVISAR'}else{Eval-Bool $builtinAdmin.Enabled $false}) "Builtin Administrator enabled=$(Text $builtinAdmin.Enabled)" 'Deshabilitar o proteger estrictamente la cuenta administrativa integrada.'
+$netaccounts=(& cmd.exe /c 'net accounts' 2>&1 | Out-String)
+Add-Check 22 'Cuentas' 'Politica de contrasenas y bloqueo' 'REVISAR' (($netaccounts -replace '\s+',' ').Trim()) 'Validar longitud, complejidad, bloqueo y politicas de dominio; salida depende del idioma.'
+# 23-27: encryption/boot/audit
+$bit=Safe {Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction Stop}
+Add-Check 23 'Cifrado' 'BitLocker en unidad del sistema' $(if(!$bit){'REVISAR'}elseif($bit.ProtectionStatus -eq 'On'){'CUMPLE'}elseif($bit.ProtectionStatus -eq 'Off'){'NO CUMPLE'}else{'REVISAR'}) "ProtectionStatus=$(Text $bit.ProtectionStatus)" 'Evaluar cifrado de disco y respaldo de clave de recuperacion.'
+$sb=Safe {Confirm-SecureBootUEFI -ErrorAction Stop}
+Add-Check 24 'Arranque' 'Secure Boot habilitado' $(if($null -eq $sb){'REVISAR'}else{Eval-Bool $sb $true}) "SecureBoot=$(Text $sb); VM BIOS heredada puede no soportarlo" 'Verificar compatibilidad UEFI de la VM y habilitar Secure Boot cuando proceda.'
+$tpm=Safe {Get-Tpm -ErrorAction Stop}
+Add-Check 25 'Arranque' 'TPM disponible y preparado' $(if(!$tpm){'REVISAR'}elseif($tpm.TpmPresent -and $tpm.TpmReady){'CUMPLE'}else{'REVISAR'}) "TpmPresent=$(Text $tpm.TpmPresent); TpmReady=$(Text $tpm.TpmReady)" 'En VM, verificar vTPM; ausencia no equivale por si sola a vulnerabilidad.'
+$aud=(& auditpol.exe /get /category:* 2>&1 | Out-String)
+Add-Check 26 'Auditoria' 'Politicas de auditoria de seguridad' 'REVISAR' 'Se guarda auditpol completo en el anexo de evidencias.' 'Verificar auditoria de inicios de sesion, cambios de cuentas y eventos criticos.'
+$pslog=RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging' 'EnableScriptBlockLogging'
+Add-Check 27 'Auditoria' 'Registro de bloques PowerShell' $(if($null -eq $pslog){'REVISAR'}elseif($pslog -eq 1){'CUMPLE'}else{'NO CUMPLE'}) "EnableScriptBlockLogging=$(Text $pslog)" 'Habilitar Script Block Logging cuando la politica institucional lo requiera.'
+# 28-30: services and sharing
+$shares=Safe {Get-SmbShare -ErrorAction Stop | Where-Object {$_.Name -notmatch '\$$'}}
+Add-Check 28 'Recursos' 'Comparticiones SMB no administrativas' 'REVISAR' "Comparticiones: $(Text @($shares | ForEach-Object {$_.Name}))" 'Revisar permisos NTFS y de recurso compartido; no todas las comparticiones son inseguras.'
+$remoteRegistry=Safe {Get-Service RemoteRegistry -ErrorAction Stop}
+Add-Check 29 'Servicios' 'Registro remoto deshabilitado si no se utiliza' $(if(!$remoteRegistry){'REVISAR'}elseif($remoteRegistry.Status -eq 'Stopped' -and $remoteRegistry.StartType -eq 'Disabled'){'CUMPLE'}else{'REVISAR'}) "Estado=$(Text $remoteRegistry.Status); inicio=$(Text $remoteRegistry.StartType)" 'Deshabilitar si no es requerido por administracion autorizada.'
+$autorun=RegDword 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoDriveTypeAutoRun'
+Add-Check 30 'Dispositivos' 'Restriccion de AutoRun' $(if($null -eq $autorun){'REVISAR'}elseif(($autorun -band 0xFF) -eq 0xFF){'CUMPLE'}else{'REVISAR'}) "NoDriveTypeAutoRun=$(Text $autorun)" 'Aplicar politica de desactivacion de AutoRun y verificar configuracion efectiva.'
+foreach($r in $results){$lines.Add(("[{0:00}] {1} | {2} | {3}" -f $r.ID,$r.Estado,$r.Area,$r.Control));$lines.Add("  Evidencia: $($r.Evidencia)");$lines.Add("  Recomendacion: $($r.Recomendacion)")}
+$pass=@($results|Where-Object Estado -eq 'CUMPLE').Count
+$fail=@($results|Where-Object Estado -eq 'NO CUMPLE').Count
+$review=@($results|Where-Object Estado -eq 'REVISAR').Count
+$evaluated=$pass+$fail
+$score=if($evaluated -gt 0){[math]::Round(100*$pass/$evaluated,1)}else{'No calculable'}
+$lines.Add('');$lines.Add('III. RESUMEN')
+$lines.Add("Total controles: $($results.Count); Cumple: $pass; No cumple: $fail; Revisar: $review")
+$lines.Add("Cumplimiento entre controles concluyentes: $score % ($evaluated de 30). No es un indice validado de vulnerabilidad.")
+$lines.Add('');$lines.Add('IV. EVIDENCIAS ADICIONALES (SOLO LECTURA)')
+$lines.Add('--- ipconfig /all ---');$lines.Add((& ipconfig /all 2>&1 | Out-String))
+$lines.Add('--- netstat -ano ---');$lines.Add((& netstat -ano 2>&1 | Out-String))
+$lines.Add('--- route print ---');$lines.Add((& route print 2>&1 | Out-String))
+$lines.Add('--- whoami /all ---');$lines.Add((& whoami /all 2>&1 | Out-String))
+$lines.Add('--- net user ---');$lines.Add((& net user 2>&1 | Out-String))
+$lines.Add('--- net accounts ---');$lines.Add($netaccounts)
+$lines.Add('--- net share ---');$lines.Add((& net share 2>&1 | Out-String))
+$lines.Add('--- tasklist /svc ---');$lines.Add((& tasklist /svc 2>&1 | Out-String))
+$lines.Add('--- auditpol /get /category:* ---');$lines.Add($aud)
+$lines.Add('--- firewall perfiles ---');$lines.Add(($fw | Format-List * | Out-String))
+$lines.Add('--- adaptadores ---');$lines.Add(($adapters | Format-Table -AutoSize | Out-String))
+$lines.Add('--- servicios ---');$lines.Add((Get-Service | Sort-Object Name | Format-Table Name,Status,StartType -AutoSize | Out-String))
+$lines.Add('--- variables SET ---');foreach($e in $envs){$lines.Add($e)}
+$lines.Add('');$lines.Add('AVISO: El informe contiene identificadores, IP y variables de entorno que pueden incluir secretos. Revisar y anonimizar antes de compartir.')
+$lines | Set-Content -LiteralPath $report -Encoding UTF8
+$results | Export-Csv -LiteralPath $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
+Write-Host "AUDITORIA FINALIZADA: $($results.Count) controles"
+Write-Host "Cumple=$pass | No cumple=$fail | Revisar=$review | Cumplimiento concluyente=$score %"
+Write-Host "Informe: $report"
+Write-Host "Matriz CSV: $csv"
+Write-Host "Variables SET: $envfile"

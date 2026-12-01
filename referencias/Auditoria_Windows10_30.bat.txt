@@ -1,0 +1,56 @@
+@echo off
+setlocal EnableExtensions EnableDelayedExpansion
+chcp 65001 >nul
+set "BASE=%~dp0"
+set "PSFILE=%BASE%Controles_Windows10_30.ps1"
+set "USUARIO=%USERNAME%"
+set "EQUIPO=%COMPUTERNAME%"
+set "DOMINIO=%USERDOMAIN%"
+set "FECHA=%DATE%"
+set "HORA=%TIME%"
+set "PROCESADOR=%PROCESSOR_IDENTIFIER%"
+set "ARQUITECTURA=%PROCESSOR_ARCHITECTURE%"
+set "PERFIL=%USERPROFILE%"
+set "SISTEMA=%OS%"
+set "TEMPORAL=%TEMP%"
+set "SALIDA=%BASE%Resultados_%EQUIPO%"
+if not exist "%SALIDA%" mkdir "%SALIDA%"
+if not exist "%PSFILE%" (
+ echo ERROR: Falta Controles_Windows10_30.ps1 en la misma carpeta.
+ pause
+ exit /b 1
+)
+echo ==========================================================
+echo LABORATORIO DE AUDITORIA - WINDOWS 10 PRO - 30 CONTROLES
+echo ==========================================================
+echo.
+echo VARIABLES NATIVAS Y DERIVADAS CON SET:
+echo USUARIO=%USUARIO%
+echo EQUIPO=%EQUIPO%
+echo DOMINIO=%DOMINIO%
+echo FECHA=%FECHA%
+echo HORA=%HORA%
+echo PROCESADOR=%PROCESADOR%
+echo ARQUITECTURA=%ARQUITECTURA%
+echo SISTEMA=%SISTEMA%
+echo PERFIL=%PERFIL%
+echo.
+echo Todas las variables de entorno se guardaran en el informe.
+echo Se recomienda ejecutar como administrador para mayor cobertura.
+echo.
+set "GRUPO=SO-01"
+set /p "GRUPO=Codigo de grupo [SO-01]: "
+if not defined GRUPO set "GRUPO=SO-01"
+set "ESTUDIANTE=Sin registrar"
+set /p "ESTUDIANTE=Nombre del estudiante: "
+if not defined ESTUDIANTE set "ESTUDIANTE=Sin registrar"
+echo.
+echo Ejecutando auditoria de solo lectura...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PSFILE%" -OutputDir "%SALIDA%" -Student "%ESTUDIANTE%" -Group "%GRUPO%"
+set "CODIGO=%ERRORLEVEL%"
+if not "%CODIGO%"=="0" echo La auditoria termino con codigo %CODIGO%. Revise los mensajes anteriores.
+echo.
+echo Carpeta de resultados: "%SALIDA%"
+echo Presione una tecla para finalizar.
+pause >nul
+exit /b %CODIGO%

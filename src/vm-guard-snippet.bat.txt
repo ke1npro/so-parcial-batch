@@ -1,0 +1,29 @@
+@echo off
+rem ============================================================================
+rem  GUARDIA ANTI-HOST (KILL-SWITCH)
+rem  Impide la ejecucion accidental en la maquina real.
+rem  Guardar con extension .bat.txt en el host; pegar al inicio del .bat en VM.
+rem ============================================================================
+
+rem --- 1. Verificar bandera exclusiva de la VM ---
+if not exist "C:\SO_VM_OK.flag" (
+    echo [BLOQUEADO] No se detecto C:\SO_VM_OK.flag.
+    echo Este script solo esta autorizado para ejecutarse dentro de la VM.
+    pause
+    exit /b 1
+)
+
+rem --- 2. Verificar entorno de maquina virtual ---
+set "_ES_VM=0"
+for /f "delims=" %%A in ('wmic computersystem get manufacturer^,model 2^>nul ^| findstr /i "VirtualBox VMware QEMU KVM Hyper-V Virtual Bochs Xen"') do (
+    set "_ES_VM=1"
+)
+
+if "%_ES_VM%"=="0" (
+    echo [BLOQUEADO] No se detecto hardware de maquina virtual.
+    echo Ejecucion cancelada para proteger el equipo real.
+    pause
+    exit /b 1
+)
+
+echo [OK] Entorno de VM verificado. Continuando...

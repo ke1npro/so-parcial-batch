@@ -1,0 +1,186 @@
+================================================================================
+ EXPLICACION COMPLETA - PARCIAL DE SISTEMAS OPERATIVOS (WINDOWS 10 PRO)
+================================================================================
+
+1. OBJETIVO GENERAL
+--------------------------------------------------------------------------------
+Este paquete unifica los dos scripts base entregados en clase para el parcial
+en maquina virtual con Windows 10 Pro:
+
+  a) Diagnostico_7_Grupos_Basico.bat:
+     Recolecta informacion tecnica del equipo organizada en 7 grupos
+     (Identificacion, Hardware, SO/Usuarios, Red, Conexiones/Procesos,
+     Servicios de conexion y Almacenamiento/Inicio).
+
+  b) Auditoria_Windows10_30_Controles.zip (Auditoria_Windows10_30.bat +
+     Controles_Windows10_30.ps1):
+     Evalua 30 controles de seguridad en Windows 10 Pro en modo solo lectura,
+     clasificando cada uno como CUMPLE, NO CUMPLE o REVISAR, y genera una
+     matriz CSV y el volcado de variables de entorno (SET).
+
+  c) Automatizacion y entrega por FTP (segun estructura del curso 2026_2):
+     Consolida ambos informes en un solo archivo estandarizado:
+         GRXX_Apellido_NombreEquipo.txt
+     y lo sube automaticamente junto con el .bat, los anexos de los 30
+     controles y las imagenes de prueba al servidor FTP:
+         ftp://82.25.87.225/domains/sistemasoperativos.xyz/2026_2/<GRUPO>/
+
+
+2. ARCHIVOS INCLUIDOS EN LA CARPETA "entrega/"
+--------------------------------------------------------------------------------
+  1) Parcial_SO_W10.bat
+     Script principal listo para ejecutarse dentro de la VM Windows 10 Pro.
+
+  2) Controles_Windows10_30_Aux.ps1
+     Script auxiliar de PowerShell que ejecuta los 30 controles de auditoria
+     sin pausas interactivas y con nombres de salida fijos para evitar crear
+     cientos de archivos repetidos en cada ciclo.
+
+  3) 30_Puntos_Indexados.txt
+     Guia rapida con los 30 controles indexados del [01] al [30], cada uno con
+     su comando listo para copiar y pegar directamente en cualquier .bat o
+     consola CMD/PowerShell si el docente pide un subconjunto especifico.
+
+  4) Aux_Preparar_y_Limpiar_VM.txt
+     Comandos de un solo paso para autorizar la VM (C:\SO_VM_OK.flag), validar
+     curl/wmic y limpiar la VM al finalizar las pruebas.
+
+  5) Explicación.txt (este archivo)
+     Documentacion tecnica y guia de sustentacion para el parcial.
+
+
+3. COMO FUNCIONA Parcial_SO_W10.bat SECCION POR SECCION
+--------------------------------------------------------------------------------
+  [A] Seguridad en tu equipo real (Host) vs ejecucion directa en VM
+      Para evitar que un chequeo de entorno bloquee el script el dia del
+      parcial, el .bat NO exige banderas ni comandos wmic previos: se ejecuta
+      directamente al descomprimir el .zip dentro de la VM Windows 10 Pro.
+      La proteccion en tu PC real consiste en mantener todos los archivos
+      sueltos como .bat.txt inertes y los ejecutables reales guardados dentro
+      de los .zip (Entrega_GR01_Cabarcas_VM.zip y Prueba_GR01_Cabarcas_VM.zip).
+
+  [B] Seccion 1 - Configuracion editable
+      En la parte superior estan todas las variables que puedes ajustar en
+      segundos durante el parcial:
+        - GRUPO (GR01..GR05), APELLIDO (sin tildes ni ñ), ESTUDIANTE.
+        - Rutas locales (C:\Parcial_SO_GRXX) y credenciales FTP.
+        - Interruptores 1/0 para encender o apagar bloques:
+            INCLUIR_7_GRUPOS=1     -> Activa el diagnostico de 7 grupos.
+            INCLUIR_30_CONTROLES=1 -> Activa el auxiliar de 30 controles.
+            INCLUIR_TRACERT=0      -> Apagado por defecto (tracert tarda varios
+                                      segundos); ponlo en 1 si el profe lo pide.
+            ENVIAR_FTP=1           -> Activa la subida al FTP.
+            SUBIR_ANEXOS_30=1      -> Sube Matriz_30_controles.csv y
+                                      Variables_SET.txt ademas del .txt.
+            ENVIAR_IMAGENES=1      -> Sube imagen1.jpg (Escritorio) e
+                                      imagen2.jpg (Imagenes) si existen.
+            MODO_BUCLE=1           -> Repite cada INTERVALO segundos (30s por
+                                      defecto). Ponlo en 0 para 1 sola corrida.
+
+  [C] Seccion 2 - Preparacion local
+      Crea C:\Parcial_SO_<GRUPO> y la subcarpeta Auditoria_30, guarda una copia
+      del propio script renombrada con el estandar <GRUPO>_<APELLIDO>_<PC>.bat
+      usando "%~f0" (ruta del script actual) y copia el auxiliar .ps1.
+
+  [D] Seccion 3 - Diagnostico de 7 Grupos
+      Ejecuta en secuencia los 7 bloques:
+        Grupo 1: Variables nativas (%USERNAME%, %COMPUTERNAME%, %DATE%, %TIME%).
+        Grupo 2: Hardware via CIM/PowerShell (placa base, CPU, RAM en GB, BIOS).
+        Grupo 3: SO y usuarios (ver, Win32_OperatingSystem, net user, miembros
+                 del grupo Administradores usando el SID universal S-1-5-32-544
+                 para que funcione sin importar el idioma de Windows).
+        Grupo 4: Red (ipconfig /all, getmac /v, route print, arp -a, tracert).
+        Grupo 5: Conexiones TCP ESTABLISHED/LISTENING (netstat -ano), procesos
+                 (tasklist, tasklist /svc), proceso con mayor RAM y proceso con
+                 mayor CPU medido en ventana de 2 segundos.
+        Grupo 6: Servicios de conexion (Telnet 23, FTP 21, SSH/SFTP 22, RDP
+                 3389 y SMB 445) comprobando cliente, servicio y puerto abierto.
+        Grupo 7: Almacenamiento (discos fijos DriveType=3, tamano de Mis
+                 Imagenes), entradas de inicio en registro (HKCU/HKLM Run) y
+                 sesiones SMB activas (net session).
+
+  [E] Seccion 4 - Auditoria de 30 Controles Windows 10 Pro
+      Llama a Controles_Windows10_30_Aux.ps1 con:
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File ...
+      El auxiliar genera:
+        - Informe_30_controles.txt (se anexa al informe consolidado con "type")
+        - Matriz_30_controles.csv  (delimitado por ";" listo para Excel)
+        - Variables_SET.txt        (todas las variables de entorno ordenadas)
+
+  [F] Seccion 5 - Subida automatica al FTP
+      Usa curl.exe (incluido de fabrica en Windows 10 Pro):
+        curl -s --ftp-pasv --connect-timeout 15 --ftp-create-dirs -u USER:PASS -T ARCHIVO DESTINO
+      Parametros clave:
+        --ftp-pasv        : Modo pasivo, evita bloqueos de firewall/NAT en VM.
+        --ftp-create-dirs : Crea la carpeta remota si no existe (o si la borran).
+        --connect-timeout : Evita que el script se quede colgado si cae la red.
+        -T                : Sube (upload) el archivo especificado.
+
+  [G] Bucle con timeout
+      Al final imprime Dia y Hora y espera con:
+        timeout /t %INTERVALO% /nobreak >nul
+        goto BUCLE
+      Para detenerlo limpiamente en la VM, presiona Ctrl+C.
+
+
+4. PASOS RAPIDOS PARA EL DIA DEL PARCIAL (EN LA VM WINDOWS 10 PRO)
+--------------------------------------------------------------------------------
+  Paso 1: Copia Entrega_GR01_Cabarcas_VM.zip (o Prueba_GR01_Cabarcas_VM.zip
+          para ensayar) dentro de tu VM Windows 10 Pro y descomprimelo alli.
+  Paso 2: Verifica en la Seccion 1 del .bat si el profesor cambio la carpeta
+          FTP, el intervalo o los nombres de las imagenes.
+  Paso 3: Ejecuta Parcial_SO_W10.bat (clic derecho -> Ejecutar como
+          administrador para maxima cobertura en los 30 controles).
+  Paso 4: Verifica en consola que aparezcan los [OK] de subida al FTP y revisa
+          el archivo generado en C:\Parcial_SO_GR01\<NOMBRE>.txt.
+
+
+5. PUNTOS CLAVE PARA SUSTENTAR SI EL PROFESOR PREGUNTA
+--------------------------------------------------------------------------------
+  - ¿Por que "setlocal EnableDelayedExpansion"?
+    Permite leer variables modificadas dentro de bloques if (...) o for (...)
+    usando !variable! en lugar de %variable%.
+  - ¿Por que "chcp 65001 >nul"?
+    Cambia la pagina de codigos de la consola a UTF-8 para evitar caracteres
+    rotos en los reportes.
+  - ¿Por que "S-1-5-32-544" para el grupo Administradores?
+    Es el SID bien conocido de Administradores; funciona igual en Windows en
+    espanol ("Administradores") o ingles ("Administrators").
+  - ¿Por que algunos de los 30 controles salen en "REVISAR" dentro de la VM?
+    Controles como Secure Boot (24), TPM (25) o BitLocker (23) dependen de si
+    la VM tiene UEFI/vTPM habilitado; soporte ESU (02) y politicas de dominio
+    (22, 26) requieren contexto administrativo, no implican falla del script.
+  - ¿Por que en Grupo 6 se revisan cliente, servicio y puerto por separado?
+    Porque tener el cliente instalado (ej. where ssh/ftp) NO significa que el
+    servidor este activo, y un puerto local LISTENING no garantiza acceso
+    externo si el firewall lo bloquea.
+
+
+6. ANEXO DE COMANDOS DEL TABLERO (RESPALDO, REGISTRO E INICIO AUTOMATICO)
+--------------------------------------------------------------------------------
+Si en el tablero el profesor solicita explicitamente los puntos adicionales
+de administracion vistos en otras entregas del FTP, aqui tienes las lineas
+exactas para pegarlas dentro de tu .bat en la VM:
+
+  A) Copia de respaldo y verificacion en el bucle (Punto 1 del tablero):
+     Al inicio (antes de :BUCLE):
+       set "CARPETA_RESPALDO=C:\ProgramData\Respaldo_SO"
+       if not exist "%CARPETA_RESPALDO%" mkdir "%CARPETA_RESPALDO%"
+       copy /Y "%~f0" "%CARPETA_RESPALDO%\respaldo.bat" >nul
+     Dentro de :BUCLE:
+       if not exist "%SCRIPT_COPIA%" copy /Y "%CARPETA_RESPALDO%\respaldo.bat" "%SCRIPT_COPIA%" >nul
+
+  B) Atributos de carpeta/archivo (attrib):
+     - Ocultar carpeta local:
+         attrib +h "%CARPETA_LOCAL%"
+     - Mostrar carpeta local (revertir):
+         attrib -h -s "%CARPETA_LOCAL%"
+
+  C) Registro de inicio automatico en Windows (Punto 3 del tablero - reg.exe):
+     - Agregar al inicio del usuario actual (HKCU - no requiere Admin):
+         reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "%BASE_NAME%" /t REG_SZ /d "\"%SCRIPT_COPIA%\"" /f
+     - Consultar que quedo registrado:
+         reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+     - Eliminar del inicio automatico al terminar el laboratorio:
+         reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "%BASE_NAME%" /f
+

@@ -1,0 +1,121 @@
+@echo off
+setlocal
+set "CARPETA=C:\Diagnostico"
+set "ARCHIVO=%CARPETA%\informe_sistema.txt"
+if not exist "%CARPETA%" mkdir "%CARPETA%"
+if not exist "%CARPETA%" (echo No se pudo crear la carpeta.& pause& exit /b 1)
+echo DIAGNOSTICO DE WINDOWS - 7 GRUPOS > "%ARCHIVO%"
+echo Equipo: %COMPUTERNAME% >> "%ARCHIVO%"
+echo Fecha: %DATE% Hora: %TIME% >> "%ARCHIVO%"
+
+echo ================================================== >> "%ARCHIVO%"
+echo GRUPO 1 - IDENTIFICACION DEL EQUIPO >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+echo Usuario: %USERNAME% >> "%ARCHIVO%"
+echo Equipo: %COMPUTERNAME% >> "%ARCHIVO%"
+echo Fecha: %DATE% >> "%ARCHIVO%"
+echo Hora: %TIME% >> "%ARCHIVO%"
+echo Perfil: %USERPROFILE% >> "%ARCHIVO%"
+
+echo ================================================== >> "%ARCHIVO%"
+echo GRUPO 2 - HARDWARE >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+echo Procesadores logicos: %NUMBER_OF_PROCESSORS% >> "%ARCHIVO%"
+echo --- Placa base y serial --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-CimInstance Win32_BaseBoard | Format-List Manufacturer,Product,SerialNumber" >> "%ARCHIVO%" 2>&1
+echo --- CPU --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Format-List Name" >> "%ARCHIVO%" 2>&1
+echo --- RAM instalada --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-CimInstance Win32_ComputerSystem | Select-Object @{Name='RAM_GB';Expression={[math]::Round($_.TotalPhysicalMemory/1GB,2)}} | Format-List" >> "%ARCHIVO%" 2>&1
+echo --- BIOS --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-CimInstance Win32_BIOS | Format-List SerialNumber" >> "%ARCHIVO%" 2>&1
+
+echo ================================================== >> "%ARCHIVO%"
+echo GRUPO 3 - SISTEMA OPERATIVO Y USUARIOS >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+ver >> "%ARCHIVO%"
+echo Arquitectura de proceso: %PROCESSOR_ARCHITECTURE% >> "%ARCHIVO%"
+echo --- Instalacion y ultimo arranque --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-CimInstance Win32_OperatingSystem | Format-List Caption,OSArchitecture,InstallDate,LastBootUpTime" >> "%ARCHIVO%" 2>&1
+echo --- Usuarios locales --- >> "%ARCHIVO%"
+net user >> "%ARCHIVO%" 2>&1
+echo --- Grupo de administradores --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-LocalGroup -SID 'S-1-5-32-544' | Get-LocalGroupMember | Select-Object Name | Format-Table -AutoSize" >> "%ARCHIVO%" 2>&1
+
+echo ================================================== >> "%ARCHIVO%"
+echo GRUPO 4 - CONFIGURACION DE RED >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+echo --- IP, mascara, puerta de enlace y DNS --- >> "%ARCHIVO%"
+ipconfig /all >> "%ARCHIVO%" 2>&1
+echo --- Direcciones MAC --- >> "%ARCHIVO%"
+getmac /v >> "%ARCHIVO%" 2>&1
+echo --- Rutas --- >> "%ARCHIVO%"
+route print >> "%ARCHIVO%" 2>&1
+echo --- ARP --- >> "%ARCHIVO%"
+arp -a >> "%ARCHIVO%" 2>&1
+echo --- Tracert --- >> "%ARCHIVO%"
+tracert -d -h 12 -w 500 8.8.8.8 >> "%ARCHIVO%" 2>&1
+
+echo ================================================== >> "%ARCHIVO%"
+echo GRUPO 5 - CONEXIONES Y PROCESOS >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+echo --- Conexiones TCP ESTABLISHED (PID al final) --- >> "%ARCHIVO%"
+netstat -ano -p TCP | findstr /i "ESTABLISHED" >> "%ARCHIVO%"
+echo --- Procesos activos --- >> "%ARCHIVO%"
+tasklist >> "%ARCHIVO%" 2>&1
+echo --- Servicios asociados a procesos --- >> "%ARCHIVO%"
+tasklist /svc >> "%ARCHIVO%" 2>&1
+echo --- Proceso con mas RAM --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 1 Name,Id,@{Name='RAM_MB';Expression={[math]::Round($_.WorkingSet64/1MB,2)}} | Format-List" >> "%ARCHIVO%" 2>&1
+echo --- Proceso con mas CPU durante 2 segundos --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "$a=@{}; Get-Process | ForEach-Object {if($_.CPU -ne $null){$a[$_.Id]=$_.CPU}}; $t=Get-Date; Start-Sleep -Seconds 2; $dt=((Get-Date)-$t).TotalSeconds; Get-Process | Where-Object {$a.ContainsKey($_.Id) -and $_.CPU -ne $null} | ForEach-Object {[pscustomobject]@{Proceso=$_.ProcessName;PID=$_.Id;CPU_Porcentaje=[math]::Round((($_.CPU-$a[$_.Id])/$dt)*100/[Environment]::ProcessorCount,2)}} | Sort-Object CPU_Porcentaje -Descending | Select-Object -First 1 | Format-List" >> "%ARCHIVO%" 2>&1
+
+echo ================================================== >> "%ARCHIVO%"
+echo GRUPO 6 - SERVICIOS DE CONEXION >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+echo NOTA: Cliente instalado NO significa servidor activo. >> "%ARCHIVO%"
+echo Un puerto local abierto NO garantiza acceso desde otra maquina. >> "%ARCHIVO%"
+echo --- TELNET: cliente, servicio y puerto 23 --- >> "%ARCHIVO%"
+where telnet >> "%ARCHIVO%" 2>&1
+sc query TlntSvr >> "%ARCHIVO%" 2>&1
+netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":23 *" >> "%ARCHIVO%"
+echo --- FTP: cliente, servicio y puerto 21 --- >> "%ARCHIVO%"
+where ftp >> "%ARCHIVO%" 2>&1
+sc query FTPSVC >> "%ARCHIVO%" 2>&1
+netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":21 *" >> "%ARCHIVO%"
+echo --- SSH: cliente, servicio y puerto 22 --- >> "%ARCHIVO%"
+where ssh >> "%ARCHIVO%" 2>&1
+sc query sshd >> "%ARCHIVO%" 2>&1
+netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":22 *" >> "%ARCHIVO%"
+echo --- SFTP: cliente y servidor SSH asociado --- >> "%ARCHIVO%"
+where sftp >> "%ARCHIVO%" 2>&1
+echo SFTP normalmente utiliza SSH (puerto 22). >> "%ARCHIVO%"
+echo Su disponibilidad no se confirma solo con el puerto. >> "%ARCHIVO%"
+echo --- RDP: configuracion, servicio y puerto 3389 --- >> "%ARCHIVO%"
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections >> "%ARCHIVO%" 2>&1
+sc query TermService >> "%ARCHIVO%" 2>&1
+netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":3389 *" >> "%ARCHIVO%"
+echo --- SMB: servicio y puerto 445 --- >> "%ARCHIVO%"
+sc query LanmanServer >> "%ARCHIVO%" 2>&1
+netstat -ano -p TCP | findstr /i "LISTENING" | findstr /r /c:":445 *" >> "%ARCHIVO%"
+
+echo ================================================== >> "%ARCHIVO%"
+echo GRUPO 7 - ALMACENAMIENTO E INICIO >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+echo --- Discos y espacio libre --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Select-Object DeviceID,@{Name='Total_GB';Expression={[math]::Round($_.Size/1GB,2)}},@{Name='Libre_GB';Expression={[math]::Round($_.FreeSpace/1GB,2)}} | Format-Table -AutoSize" >> "%ARCHIVO%" 2>&1
+echo --- Tamano de Mis Imagenes --- >> "%ARCHIVO%"
+powershell -NoProfile -Command "$p=[Environment]::GetFolderPath('MyPictures'); if(Test-Path -LiteralPath $p){$s=Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum; 'Carpeta: '+$p; 'Archivos: '+$s.Count; 'Tamano_MB: '+[math]::Round($s.Sum/1MB,2)}else{'Carpeta no encontrada'}" >> "%ARCHIVO%" 2>&1
+echo --- Inicio automatico (registro) --- >> "%ARCHIVO%"
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" >> "%ARCHIVO%" 2>&1
+reg query "HKLM\Software\Microsoft\Windows\CurrentVersion\Run" >> "%ARCHIVO%" 2>&1
+echo --- Sesiones SMB --- >> "%ARCHIVO%"
+net session >> "%ARCHIVO%" 2>&1
+
+echo ================================================== >> "%ARCHIVO%"
+echo FIN DEL REPORTE >> "%ARCHIVO%"
+echo ================================================== >> "%ARCHIVO%"
+echo.
+echo Reporte generado en %ARCHIVO%
+pause
+endlocal

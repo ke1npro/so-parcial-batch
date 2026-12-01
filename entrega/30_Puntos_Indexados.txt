@@ -1,0 +1,223 @@
+================================================================================
+ 30 PUNTOS INDEXADOS - AUDITORIA WINDOWS 10 PRO (LISTOS PARA COPIAR Y PEGAR)
+================================================================================
+Uso: Cada punto trae su bloque listo para pegar dentro de cualquier .bat
+     (asumiendo que la variable %ARCHIVO_TXT% apunta al informe de salida).
+     Tambien sirve para ejecutar el comando directo en CMD/PowerShell de la VM.
+
+================================================================================
+ INDICE RAPIDO (01 AL 30)
+================================================================================
+ [01] Sistema        - Windows 10 version 22H2 (build >= 19045)
+ [02] Sistema        - Cobertura de soporte de seguridad Windows 10 (ESU)
+ [03] Sistema        - Actualizaciones recientes (Get-HotFix)
+ [04] Firewall       - Perfil Domain habilitado
+ [05] Firewall       - Perfil Private habilitado
+ [06] Firewall       - Perfil Public habilitado
+ [07] Defender       - Antivirus activo (AntivirusEnabled)
+ [08] Defender       - Proteccion en tiempo real (RealTimeProtectionEnabled)
+ [09] Defender       - Proteccion de comportamiento (BehaviorMonitorEnabled)
+ [10] Defender       - Proteccion contra PUA (PUAProtection)
+ [11] Acceso remoto  - RDP deshabilitado cuando no se necesita (fDenyTSConnections)
+ [12] Acceso remoto  - RDP exige NLA si esta habilitado (UserAuthentication)
+ [13] SMB            - Servidor SMBv1 deshabilitado (EnableSMB1Protocol)
+ [14] SMB            - Firma SMB requerida en servidor (RequireSecuritySignature)
+ [15] SMB            - Firma SMB requerida en cliente (RequireSecuritySignature)
+ [16] Acceso remoto  - WinRM no expuesto sin necesidad (Servicio WinRM)
+ [17] Cuentas        - UAC habilitado (EnableLUA)
+ [18] Cuentas        - UAC solicita confirmacion al admin (ConsentPromptBehaviorAdmin)
+ [19] Cuentas        - UAC usa escritorio seguro (PromptOnSecureDesktop)
+ [20] Cuentas        - Cuenta Invitado deshabilitada (SID -501)
+ [21] Cuentas        - Administrador integrado deshabilitado (SID -500)
+ [22] Cuentas        - Politica de contrasenas y bloqueo (net accounts)
+ [23] Cifrado        - BitLocker en unidad del sistema (Get-BitLockerVolume)
+ [24] Arranque       - Secure Boot habilitado (Confirm-SecureBootUEFI)
+ [25] Arranque       - TPM disponible y preparado (Get-Tpm)
+ [26] Auditoria      - Politicas de auditoria de seguridad (auditpol)
+ [27] Auditoria      - Registro de bloques PowerShell (EnableScriptBlockLogging)
+ [28] Recursos       - Comparticiones SMB no administrativas (Get-SmbShare)
+ [29] Servicios      - Registro remoto deshabilitado (RemoteRegistry)
+ [30] Dispositivos   - Restriccion de AutoRun (NoDriveTypeAutoRun = 0xFF)
+
+================================================================================
+ BLOQUES LISTOS PARA COPIAR Y PEGAR EN .BAT
+================================================================================
+
+--- [01] Sistema: Windows 10 version 22H2 ---
+Criterio: CUMPLE si Caption contiene "Windows 10" y BuildNumber >= 19045.
+Copiar y pegar:
+echo [01] Windows 10 version 22H2 >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$o=Get-CimInstance Win32_OperatingSystem; $st=if($o.Caption -notmatch 'Windows 10'){'REVISAR'}elseif([int]$o.BuildNumber -ge 19045){'CUMPLE'}else{'NO CUMPLE'}; '[01] '+$st+' | Windows='+$o.Caption+'; Build='+$o.BuildNumber" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [02] Sistema: Cobertura de soporte de seguridad Windows 10 ---
+Criterio: REVISAR (soporte general finalizo el 2025-10-14; ESU requiere verificacion manual).
+Copiar y pegar:
+echo [02] REVISAR ^| Cobertura de soporte de seguridad Windows 10 ^| Soporte general finalizo 2025-10-14; verificar ESU/migracion. >> "%ARCHIVO_TXT%"
+
+--- [03] Sistema: Actualizaciones recientes ---
+Criterio: REVISAR (Get-HotFix muestra la ultima actualizacion registrada).
+Copiar y pegar:
+echo [03] Actualizaciones recientes >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$h=Get-HotFix | Where-Object {$_.InstalledOn} | Sort-Object InstalledOn -Descending | Select-Object -First 1; '[03] REVISAR | Ultima actualizacion: ' + $(if($h){\"$($h.HotFixID) / $($h.InstalledOn)\"}else{'No disponible'})" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [04] Firewall: Perfil Domain ---
+Criterio: CUMPLE si Enabled = True.
+Copiar y pegar:
+echo [04] Firewall perfil Domain >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$p=Get-NetFirewallProfile -Name Domain; $st=if($p.Enabled){'CUMPLE'}else{'NO CUMPLE'}; '[04] '+$st+' | Domain Enabled='+$p.Enabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [05] Firewall: Perfil Private ---
+Criterio: CUMPLE si Enabled = True.
+Copiar y pegar:
+echo [05] Firewall perfil Private >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$p=Get-NetFirewallProfile -Name Private; $st=if($p.Enabled){'CUMPLE'}else{'NO CUMPLE'}; '[05] '+$st+' | Private Enabled='+$p.Enabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [06] Firewall: Perfil Public ---
+Criterio: CUMPLE si Enabled = True.
+Copiar y pegar:
+echo [06] Firewall perfil Public >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$p=Get-NetFirewallProfile -Name Public; $st=if($p.Enabled){'CUMPLE'}else{'NO CUMPLE'}; '[06] '+$st+' | Public Enabled='+$p.Enabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [07] Defender: Antivirus activo ---
+Criterio: CUMPLE si AntivirusEnabled = True.
+Copiar y pegar:
+echo [07] Defender Antivirus activo >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$d=Get-MpComputerStatus; $st=if($d.AntivirusEnabled){'CUMPLE'}else{'NO CUMPLE'}; '[07] '+$st+' | AntivirusEnabled='+$d.AntivirusEnabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [08] Defender: Proteccion en tiempo real ---
+Criterio: CUMPLE si RealTimeProtectionEnabled = True.
+Copiar y pegar:
+echo [08] Defender Proteccion en tiempo real >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$d=Get-MpComputerStatus; $st=if($d.RealTimeProtectionEnabled){'CUMPLE'}else{'NO CUMPLE'}; '[08] '+$st+' | RealTimeProtectionEnabled='+$d.RealTimeProtectionEnabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [09] Defender: Proteccion de comportamiento ---
+Criterio: CUMPLE si BehaviorMonitorEnabled = True.
+Copiar y pegar:
+echo [09] Defender Proteccion de comportamiento >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$d=Get-MpComputerStatus; $st=if($d.BehaviorMonitorEnabled){'CUMPLE'}else{'NO CUMPLE'}; '[09] '+$st+' | BehaviorMonitorEnabled='+$d.BehaviorMonitorEnabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [10] Defender: Proteccion contra PUA ---
+Criterio: CUMPLE si PUAProtection = 1; NO CUMPLE si = 0; otro valor = REVISAR.
+Copiar y pegar:
+echo [10] Defender Proteccion PUA >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$d=Get-MpComputerStatus; $st=if($d.PUAProtection -eq 1){'CUMPLE'}elseif($d.PUAProtection -eq 0){'NO CUMPLE'}else{'REVISAR'}; '[10] '+$st+' | PUAProtection='+$d.PUAProtection" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [11] Acceso remoto: RDP deshabilitado cuando no se necesita ---
+Criterio: CUMPLE si fDenyTSConnections = 1; REVISAR si = 0.
+Copiar y pegar:
+echo [11] RDP deshabilitado >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$v=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -EA SilentlyContinue).fDenyTSConnections; $st=if($v -eq 1){'CUMPLE'}else{'REVISAR'}; '[11] '+$st+' | fDenyTSConnections='+$v" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [12] Acceso remoto: RDP exige NLA si esta habilitado ---
+Criterio: CUMPLE si RDP=1 (apagado) o UserAuthentication=1; NO CUMPLE si RDP=0 y NLA=0.
+Copiar y pegar:
+echo [12] RDP exige NLA >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$r=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -EA SilentlyContinue).fDenyTSConnections; $n=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name UserAuthentication -EA SilentlyContinue).UserAuthentication; $st=if($r -eq 1 -or $n -eq 1){'CUMPLE'}else{'NO CUMPLE'}; '[12] '+$st+' | RDP='+$r+'; UserAuthentication='+$n" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [13] SMB: Servidor SMBv1 deshabilitado ---
+Criterio: CUMPLE si EnableSMB1Protocol = False.
+Copiar y pegar:
+echo [13] SMBv1 deshabilitado >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$s=Get-SmbServerConfiguration; $st=if($s.EnableSMB1Protocol -eq $false){'CUMPLE'}else{'NO CUMPLE'}; '[13] '+$st+' | EnableSMB1Protocol='+$s.EnableSMB1Protocol" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [14] SMB: Firma SMB requerida en servidor ---
+Criterio: CUMPLE si RequireSecuritySignature = True.
+Copiar y pegar:
+echo [14] Firma SMB servidor >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$s=Get-SmbServerConfiguration; $st=if($s.RequireSecuritySignature){'CUMPLE'}else{'NO CUMPLE'}; '[14] '+$st+' | Server RequireSecuritySignature='+$s.RequireSecuritySignature" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [15] SMB: Firma SMB requerida en cliente ---
+Criterio: CUMPLE si RequireSecuritySignature = True.
+Copiar y pegar:
+echo [15] Firma SMB cliente >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$c=Get-SmbClientConfiguration; $st=if($c.RequireSecuritySignature){'CUMPLE'}else{'NO CUMPLE'}; '[15] '+$st+' | Client RequireSecuritySignature='+$c.RequireSecuritySignature" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [16] Acceso remoto: WinRM no expuesto sin necesidad ---
+Criterio: REVISAR (verificar Status y StartType del servicio WinRM).
+Copiar y pegar:
+echo [16] Servicio WinRM >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$w=Get-Service WinRM -EA SilentlyContinue; '[16] REVISAR | WinRM Status='+$w.Status+'; StartType='+$w.StartType" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [17] Cuentas: UAC habilitado ---
+Criterio: CUMPLE si EnableLUA = 1.
+Copiar y pegar:
+echo [17] UAC habilitado >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$v=(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name EnableLUA -EA SilentlyContinue).EnableLUA; $st=if($v -eq 1){'CUMPLE'}else{'NO CUMPLE'}; '[17] '+$st+' | EnableLUA='+$v" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [18] Cuentas: UAC solicita confirmacion al administrador ---
+Criterio: CUMPLE si ConsentPromptBehaviorAdmin != 0; NO CUMPLE si = 0.
+Copiar y pegar:
+echo [18] UAC confirmacion administrador >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$v=(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name ConsentPromptBehaviorAdmin -EA SilentlyContinue).ConsentPromptBehaviorAdmin; $st=if($v -eq 0){'NO CUMPLE'}else{'CUMPLE'}; '[18] '+$st+' | ConsentPromptBehaviorAdmin='+$v" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [19] Cuentas: UAC usa escritorio seguro ---
+Criterio: CUMPLE si PromptOnSecureDesktop = 1.
+Copiar y pegar:
+echo [19] UAC escritorio seguro >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$v=(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name PromptOnSecureDesktop -EA SilentlyContinue).PromptOnSecureDesktop; $st=if($v -eq 1){'CUMPLE'}else{'NO CUMPLE'}; '[19] '+$st+' | PromptOnSecureDesktop='+$v" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [20] Cuentas: Cuenta Invitado deshabilitada ---
+Criterio: CUMPLE si cuenta con SID terminado en -501 tiene Enabled = False.
+Copiar y pegar:
+echo [20] Cuenta Invitado deshabilitada >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$g=Get-LocalUser | Where-Object {$_.SID.Value -match '-501$'}; $st=if($g -and !$g.Enabled){'CUMPLE'}else{'NO CUMPLE'}; '[20] '+$st+' | Guest Enabled='+$g.Enabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [21] Cuentas: Administrador integrado deshabilitado ---
+Criterio: CUMPLE si cuenta con SID terminado en -500 tiene Enabled = False.
+Copiar y pegar:
+echo [21] Administrador integrado deshabilitado >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$a=Get-LocalUser | Where-Object {$_.SID.Value -match '-500$'}; $st=if($a -and !$a.Enabled){'CUMPLE'}else{'NO CUMPLE'}; '[21] '+$st+' | BuiltinAdmin Enabled='+$a.Enabled" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [22] Cuentas: Politica de contrasenas y bloqueo ---
+Criterio: REVISAR (salida de net accounts).
+Copiar y pegar:
+echo [22] Politica de contrasenas y bloqueo >> "%ARCHIVO_TXT%"
+net accounts >> "%ARCHIVO_TXT%" 2>&1
+
+--- [23] Cifrado: BitLocker en unidad del sistema ---
+Criterio: CUMPLE si ProtectionStatus = On; NO CUMPLE si = Off.
+Copiar y pegar:
+echo [23] BitLocker en unidad del sistema >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$b=Get-BitLockerVolume -MountPoint $env:SystemDrive -EA SilentlyContinue; $st=if(!$b){'REVISAR'}elseif($b.ProtectionStatus -eq 'On'){'CUMPLE'}else{'NO CUMPLE'}; '[23] '+$st+' | ProtectionStatus='+$b.ProtectionStatus" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [24] Arranque: Secure Boot habilitado ---
+Criterio: CUMPLE si Confirm-SecureBootUEFI = True (en VM BIOS heredada puede dar REVISAR).
+Copiar y pegar:
+echo [24] Secure Boot habilitado >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "try{$sb=Confirm-SecureBootUEFI; $st=if($sb){'CUMPLE'}else{'NO CUMPLE'}; '[24] '+$st+' | SecureBoot='+$sb}catch{'[24] REVISAR | SecureBoot no soportado/BIOS heredada'}" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [25] Arranque: TPM disponible y preparado ---
+Criterio: CUMPLE si TpmPresent = True y TpmReady = True.
+Copiar y pegar:
+echo [25] TPM disponible y preparado >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$t=Get-Tpm -EA SilentlyContinue; $st=if($t -and $t.TpmPresent -and $t.TpmReady){'CUMPLE'}else{'REVISAR'}; '[25] '+$st+' | Present='+$t.TpmPresent+'; Ready='+$t.TpmReady" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [26] Auditoria: Politicas de auditoria de seguridad ---
+Criterio: REVISAR (salida de auditpol /get /category:*).
+Copiar y pegar:
+echo [26] Politicas de auditoria de seguridad >> "%ARCHIVO_TXT%"
+auditpol.exe /get /category:* >> "%ARCHIVO_TXT%" 2>&1
+
+--- [27] Auditoria: Registro de bloques PowerShell ---
+Criterio: CUMPLE si EnableScriptBlockLogging = 1.
+Copiar y pegar:
+echo [27] PowerShell Script Block Logging >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$v=(Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging' -Name EnableScriptBlockLogging -EA SilentlyContinue).EnableScriptBlockLogging; $st=if($v -eq 1){'CUMPLE'}elseif($null -eq $v){'REVISAR'}else{'NO CUMPLE'}; '[27] '+$st+' | EnableScriptBlockLogging='+$v" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [28] Recursos: Comparticiones SMB no administrativas ---
+Criterio: REVISAR (listar recursos compartidos cuyo nombre no termine en $).
+Copiar y pegar:
+echo [28] Comparticiones SMB no administrativas >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$sh=Get-SmbShare | Where-Object {$_.Name -notmatch '\$$'} | Select-Object -ExpandProperty Name; '[28] REVISAR | Comparticiones: '+($sh -join ', ')" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [29] Servicios: Registro remoto deshabilitado ---
+Criterio: CUMPLE si RemoteRegistry esta Stopped y StartType = Disabled.
+Copiar y pegar:
+echo [29] Servicio RemoteRegistry >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$s=Get-Service RemoteRegistry -EA SilentlyContinue; $st=if($s -and $s.Status -eq 'Stopped' -and $s.StartType -eq 'Disabled'){'CUMPLE'}else{'REVISAR'}; '[29] '+$st+' | Status='+$s.Status+'; StartType='+$s.StartType" >> "%ARCHIVO_TXT%" 2>&1
+
+--- [30] Dispositivos: Restriccion de AutoRun ---
+Criterio: CUMPLE si NoDriveTypeAutoRun tiene todos los bits bajos en 1 (0xFF / 255).
+Copiar y pegar:
+echo [30] Restriccion de AutoRun >> "%ARCHIVO_TXT%"
+powershell -NoProfile -Command "$v=(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' -Name NoDriveTypeAutoRun -EA SilentlyContinue).NoDriveTypeAutoRun; $st=if($null -ne $v -and (($v -band 0xFF) -eq 0xFF)){'CUMPLE'}else{'REVISAR'}; '[30] '+$st+' | NoDriveTypeAutoRun='+$v" >> "%ARCHIVO_TXT%" 2>&1

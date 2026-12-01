@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Guía de Estudio Completa — Parcial Sistemas Operativos (Windows 10 Pro)</title>
+  <style>
+    :root {
+      --bg-light: #f6f8fb;
+      --bg-dark: #0d1117;
+      --surface-light: #ffffff;
+      --surface-dark: #161b22;
+      --surface-alt-light: #eef2f7;
+      --surface-alt-dark: #1f2630;
+      --text-light: #1a2230;
+      --text-dark: #e6edf3;
+      --muted-light: #526075;
+      --muted-dark: #93a1b5;
+      --border-light: #d6dee9;
+      --border-dark: #2c3544;
+      --accent-light: #0958d9;
+      --accent-dark: #58a6ff;
+      --ok-light: #117a37;
+      --ok-dark: #3fb950;
+      --warn-light: #9a6700;
+      --warn-dark: #d29922;
+      --err-light: #cf222e;
+      --err-dark: #f85149;
+      --code-bg-light: #0f172a;
+      --code-bg-dark: #090d13;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --err: var(--err-light);
+      --code-bg: var(--code-bg-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --err: var(--err-dark);
+        --code-bg: var(--code-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --err: light-dark(var(--err-light), var(--err-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+    .brand small {
+      display: block;
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 0.2rem;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover, .nav-links a:focus-visible {
+      background: var(--surface-alt);
+      color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    button.btn {
+      cursor: pointer;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    button.btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    main {
+      padding: 2rem clamp(1rem, 3vw, 3rem) 4rem;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+    header.hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      line-height: 1.25;
+    }
+    header.hero p { margin: 0.3rem 0; color: var(--muted); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .meta-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.86rem;
+    }
+    .meta-card strong { display: block; color: var(--accent); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    section.block {
+      margin-bottom: 2.25rem;
+      scroll-margin-top: 1rem;
+    }
+    section.block > h2 {
+      font-size: 1.35rem;
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--surface-alt);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.9rem 0;
+      font-size: 0.92rem;
+    }
+    .callout.warn { border-left-color: var(--warn); }
+    .callout.ok { border-left-color: var(--ok); }
+
+    /* Accordions following modern-web-guidance */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 0.65rem;
+    }
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1rem;
+      font-weight: 650;
+      cursor: pointer;
+      user-select: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▸";
+      display: inline-block;
+      color: var(--accent);
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    details[open] > summary::before { transform: rotate(90deg); }
+    details[open] > summary { border-bottom: 1px solid var(--border); }
+
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    details:not([open])::details-content { block-size: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      details::details-content {
+        transition: block-size 0.25s ease, content-visibility 0.25s ease;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .details-body {
+      padding: 1rem 1.15rem;
+    }
+
+    pre {
+      position: relative;
+      background: var(--code-bg);
+      color: #e6edf3;
+      color-scheme: dark;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin: 0.6rem 0;
+    }
+    code {
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: var(--surface-alt);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre code { background: transparent; padding: 0; font-size: inherit; }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      background: #243044;
+      color: #e6edf3;
+      border: 1px solid #3c4b64;
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #314360; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 0.6rem 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+    .b-warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .b-err { background: color-mix(in srgb, var(--err) 18%, transparent); color: var(--err); }
+    .b-info { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+
+    .line-list {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .line-item {
+      display: grid;
+      grid-template-columns: minmax(240px, 42%) 1fr;
+      gap: 0.8rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      align-items: start;
+    }
+    .line-item code {
+      background: var(--code-bg);
+      color: #e6edf3;
+      padding: 0.35rem 0.55rem;
+      display: block;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .hidden-by-search { display: none !important; }
+    .search-status { font-size: 0.8rem; color: var(--muted); }
+
+    [data-toggle-all][aria-expanded="true"] .lbl-expand,
+    [data-toggle-all][aria-expanded="false"] .lbl-collapse { display: none; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .line-item { grid-template-columns: 1fr; }
+    }
+    @media print {
+      aside.sidebar, .copy-btn { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      details { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Navegación de la guía de estudio">
+      <div class="brand">
+        SO — Parcial Windows 10 Pro
+        <small>Material de Estudio · GR01 · Keiner Cabarcas</small>
+      </div>
+
+      <input id="searchInput" class="search-box" type="search" placeholder="Buscar comando, control, PID, SMB..." aria-label="Buscar en la guía">
+      <div id="searchStatus" class="search-status">Mostrando todo el contenido</div>
+
+      <nav class="nav-links">
+        <a href="#objetivo">1. Objetivo y Estructura FTP</a>
+        <a href="#conceptos">2. Conceptos Batch y PowerShell</a>
+        <a href="#linea-por-linea">3. Desglose Línea por Línea</a>
+        <a href="#siete-grupos">4. Los 7 Grupos de Diagnóstico</a>
+        <a href="#treinta-controles">5. Los 30 Controles W10 Pro</a>
+        <a href="#tablero">6. Comandos del Tablero</a>
+        <a href="#sustentacion">7. Preguntas de Sustentación</a>
+        <a href="#checklist">8. Checklist Día del Parcial</a>
+      </nav>
+
+      <div class="toolbar">
+        <button type="button" class="btn" id="toggleAllBtn" data-toggle-all aria-expanded="false">
+          <span class="lbl-expand">Expandir todo</span>
+          <span class="lbl-collapse">Colapsar todo</span>
+        </button>
+        <button type="button" class="btn" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <h1>Guía Completa de Estudio — Parcial de Sistemas Operativos</h1>
+        <p>Explicación integral, línea por línea y por conceptos, del script <code>.bat</code> + auxiliar <code>.ps1</code> en <strong>Windows 10 Pro (VM)</strong>, combinando el Diagnóstico de 7 Grupos, los 30 Controles de Auditoría y la entrega automática por FTP.</p>
+        <div class="meta-grid">
+          <div class="meta-card"><strong>Estudiante / Grupo</strong>Keiner Cabarcas Reales · GR01</div>
+          <div class="meta-card"><strong>Ruta FTP Obligatoria (4.2)</strong><code>/2026_2/GR01/CabarcasKeiner_30Nov2026/datos_%USERNAME%.txt</code></div>
+          <div class="meta-card"><strong>Servidor FTP</strong><code>82.25.87.225:21</code> · User: <code>&lt;USUARIO_FTP&gt;</code></div>
+          <div class="meta-card"><strong>Entorno Objetivo</strong>Máquina Virtual Windows 10 Pro (CMD + PowerShell + curl)</div>
+        </div>
+      </header>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 1: OBJETIVO Y ESTRUCTURA FTP                               -->
+      <!-- ================================================================== -->
+      <section id="objetivo" class="block">
+        <h2>1. Objetivo del Examen y Estructura FTP (Punto 4.2)</h2>
+        <div class="card searchable">
+          <p>El parcial evalúa tu capacidad para <strong>automatizar la recolección de información del sistema operativo y auditoría de seguridad</strong> mediante scripting en Windows (<code>cmd.exe</code> + <code>powershell.exe</code>), consolidar evidencias en un archivo de texto y transferirlo de forma desatendida a un servidor remoto mediante el protocolo <strong>FTP</strong>.</p>
+          <pre><button class="copy-btn" type="button">Copiar</button><code>Servidor FTP: ftp://82.25.87.225 (Puerto 21)
+Usuario     : &lt;USUARIO_FTP&gt;
+Clave       : &lt;CLAVE_FTP&gt;
+
+Estructura exacta requerida (Punto 4.2):
+/domains/sistemasoperativos.xyz/
+└── 2026_2/
+    └── GR01/
+        └── CabarcasKeiner_30Nov2026/
+            └── datos_&lt;UsuarioWindows&gt;.txt   (obtenido automaticamente con %USERNAME%)</code></pre>
+          <div class="callout ok">
+            <strong>Regla clave del Punto 4.2:</strong> El nombre del archivo <code>datos_Nombredelusuario.txt</code> <strong>no</strong> debe escribirse a mano con tu nombre fijo; debe obtenerse automáticamente de Windows usando la variable de entorno <code>%USERNAME%</code> (ejemplo: si el usuario de Windows es <code>UsuarioPC</code>, queda <code>datos_UsuarioPC.txt</code>).
+          </div>
+          <div class="callout warn">
+            <strong>¿Por qué el servidor tiene <code>/domains/sistemasoperativos.xyz/</code> antes de <code>/2026_2/</code>?</strong><br>
+            Al iniciar sesión por FTP con la cuenta maestra, el directorio raíz (<code>/</code>) es el home del hosting (Hostinger). La carpeta pública del curso está dentro de <code>/domains/sistemasoperativos.xyz/2026_2/GR01/</code>; en cambio, con la cuenta de examen la raíz ya apunta directo a <code>/2026_2/GR01/</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 2: CONCEPTOS FUNDAMENTALES                                 -->
+      <!-- ================================================================== -->
+      <section id="conceptos" class="block">
+        <h2>2. Conceptos Fundamentales de Batch (CMD) y PowerShell</h2>
+        <div class="card searchable">
+          <table>
+            <thead>
+              <tr>
+                <th>Sintaxis / Comando</th>
+                <th>Qué hace exactamente</th>
+                <th>Error típico que evita</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@echo off</code></td>
+                <td>Desactiva la impresión en pantalla de cada comando antes de ejecutarse. La <code>@</code> inicial oculta el propio <code>echo off</code>.</td>
+                <td>Sin esto, la consola se llena de ruido y se vuelve ilegible.</td>
+              </tr>
+              <tr>
+                <td><code>setlocal EnableExtensions EnableDelayedExpansion</code></td>
+                <td>Aísla las variables al script actual (<code>endlocal</code> las limpia al salir) y habilita la expansión retardada con <code>!var!</code>.</td>
+                <td>Dentro de bloques <code>if (...)</code> o <code>for (...)</code>, <code>%var%</code> se evalúa <em>antes</em> de entrar al bloque; <code>!var!</code> lee el valor real en tiempo de ejecución.</td>
+              </tr>
+              <tr>
+                <td><code>chcp 65001 &gt;nul</code></td>
+                <td>Cambia la página de códigos de la consola CMD a <strong>UTF-8</strong> (65001). <code>&gt;nul</code> silencia el mensaje "Página de códigos activa: 65001".</td>
+                <td>Evita símbolos raros en tildes y salidas de PowerShell/Windows en español.</td>
+              </tr>
+              <tr>
+                <td><code>%~dp0</code> y <code>%~f0</code></td>
+                <td><code>%~dp0</code> = unidad y carpeta donde está guardado el <code>.bat</code> (con <code>\</code> final). <code>%~f0</code> = ruta completa del propio <code>.bat</code>.</td>
+                <td>Evita depender del "directorio actual" si alguien ejecuta el script como Administrador (que suele abrir en <code>C:\Windows\System32</code>).</td>
+              </tr>
+              <tr>
+                <td><code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;&amp;1</code>, <code>&gt;nul</code></td>
+                <td><code>&gt;</code> sobrescribe archivo; <code>&gt;&gt;</code> agrega al final; <code>2&gt;&amp;1</code> une la salida de error (stderr=2) con la salida estándar (stdout=1); <code>&gt;nul</code> descarta salida.</td>
+                <td>Sin <code>2&gt;&amp;1</code>, los errores (ej. servicio inexistente) salen en pantalla y no quedan registrados en el informe.</td>
+              </tr>
+              <tr>
+                <td><code>%ERRORLEVEL%</code> / <code>!errorlevel!</code></td>
+                <td>Código de retorno del último comando ejecutado. Por convención: <code>0</code> = éxito; distinto de <code>0</code> = error.</td>
+                <td>Permite verificar si <code>curl</code> subió el archivo correctamente o si falló la red/clave.</td>
+              </tr>
+              <tr>
+                <td><code>set "VAR=valor"</code></td>
+                <td>Asigna una variable rodeando <code>VAR=valor</code> con comillas dobles.</td>
+                <td>Evita espacios invisibles al final de la línea que romperían rutas FTP o nombres de archivo.</td>
+              </tr>
+              <tr>
+                <td><code>%USERNAME: =_%</code></td>
+                <td>Reemplazo de subcadenas nativo en Batch: cambia cada espacio por guion bajo <code>_</code>.</td>
+                <td>Impide que un usuario de Windows con espacio (ej. <code>Juan Perez</code>) rompa la URL del FTP.</td>
+              </tr>
+              <tr>
+                <td><code>^(</code> y <code>^)</code></td>
+                <td>El acento circunflejo <code>^</code> es el carácter de escape en Batch.</td>
+                <td>Dentro de un bloque <code>if (...)</code>, un paréntesis <code>)</code> sin escapar cierra el <code>if</code> prematuramente y produce error de sintaxis.</td>
+              </tr>
+              <tr>
+                <td><code>timeout /t 30 /nobreak &gt;nul</code></td>
+                <td>Pausa la ejecución durante 30 segundos ignorando teclas (<code>/nobreak</code>), solo interrumpible con <code>Ctrl+C</code>.</td>
+                <td>Evita que el bucle consuma 100% de CPU o sature el servidor FTP con cientos de envíos por segundo.</td>
+              </tr>
+              <tr>
+                <td><code>powershell -NoProfile -ExecutionPolicy Bypass -File ...</code></td>
+                <td>Ejecuta un script <code>.ps1</code> sin cargar el perfil del usuario (más rápido) y omitiendo temporalmente la política restringida solo para ese proceso.</td>
+                <td>En Windows 10 Pro por defecto <code>ExecutionPolicy</code> es <code>Restricted</code> y bloquearía cualquier <code>.ps1</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 3: DESGLOSE LINEA POR LINEA                                -->
+      <!-- ================================================================== -->
+      <section id="linea-por-linea" class="block">
+        <h2>3. Desglose Línea por Línea de <code>Parcial_SO_W10.bat</code></h2>
+
+        <details class="searchable" open>
+          <summary>Sección 1 — Cabecera y Variables Configurables</summary>
+          <div class="details-body">
+            <div class="line-list">
+              <div class="line-item">
+                <code>set "GRUPO=GR01"&#10;set "APELLIDO=Cabarcas"&#10;set "PRIMER_NOMBRE=Keiner"&#10;set "FECHA_PARCIAL=30Nov2026"</code>
+                <div>Variables maestras de identificación. Cambiarlas aquí actualiza automáticamente la carpeta local, los encabezados y la ruta remota del FTP.</div>
+              </div>
+              <div class="line-item">
+                <code>set "USER_CLEAN=%USERNAME: =_%"&#10;set "BASE_NAME=%APELLIDO%%PRIMER_NOMBRE%_%FECHA_PARCIAL%"&#10;set "TXT_NAME=datos_%USER_CLEAN%.txt"</code>
+                <div>Construye exactamente la nomenclatura del punto 4.2: carpeta <code>CabarcasKeiner_30Nov2026</code> y archivo <code>datos_&lt;UsuarioWindows&gt;.txt</code> tomado dinámicamente del SO.</div>
+              </div>
+              <div class="line-item">
+                <code>set "BASE_DIR=%~dp0"&#10;set "CARPETA_LOCAL=C:\Parcial_SO_%GRUPO%"&#10;set "ARCHIVO_TXT=%CARPETA_LOCAL%\%TXT_NAME%"</code>
+                <div><code>BASE_DIR</code> ubica el auxiliar <code>.ps1</code> junto al <code>.bat</code> sin importar desde qué carpeta se ejecute. <code>CARPETA_LOCAL</code> centraliza los resultados en <code>C:\Parcial_SO_GR01</code>.</div>
+              </div>
+              <div class="line-item">
+                <code>set "FTP_BASE=/domains/sistemasoperativos.xyz/2026_2/%GRUPO%"&#10;set "FTP_DEST=ftp://%FTP_HOST%%FTP_BASE%/%BASE_NAME%"</code>
+                <div>Arma la URL completa de destino: <code>ftp://82.25.87.225/domains/sistemasoperativos.xyz/2026_2/GR01/CabarcasKeiner_30Nov2026</code>.</div>
+              </div>
+              <div class="line-item">
+                <code>set "INCLUIR_7_GRUPOS=1"&#10;set "INCLUIR_30_CONTROLES=1"&#10;set "INCLUIR_TRACERT=0"&#10;set "SUBIR_BAT=1"</code>
+                <div>Interruptores booleanos (<code>1</code> = activo, <code>0</code> = desactivado). <code>INCLUIR_TRACERT=0</code> ahorra ~15-20s por ciclo; actívalo en <code>1</code> solo si el profe pide trazado de ruta.</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Sección 2 — Preparación de Carpetas Locales y Copias</summary>
+          <div class="details-body">
+            <div class="line-list">
+              <div class="line-item">
+                <code>if not exist "%CARPETA_LOCAL%" mkdir "%CARPETA_LOCAL%"</code>
+                <div>Crea la carpeta de trabajo solo si no existe, evitando errores en ejecuciones repetidas.</div>
+              </div>
+              <div class="line-item">
+                <code>if not exist "%CARPETA_LOCAL%" (echo [ERROR]... &amp; pause &amp; exit /b 1)</code>
+                <div>Validación defensiva: si falló la creación (ej. falta de permisos en <code>C:\</code>), detiene el script con código de error <code>1</code>.</div>
+              </div>
+              <div class="line-item">
+                <code>copy /Y "%~f0" "%SCRIPT_COPIA%" &gt;nul</code>
+                <div>Copia el propio script <code>.bat</code> hacia la carpeta local sobrescribiendo sin preguntar (<code>/Y</code>).</div>
+              </div>
+              <div class="line-item">
+                <code>if exist "%PS_AUX_ORIGEN%" copy /Y "%PS_AUX_ORIGEN%" "%PS_AUX_LOCAL%" &gt;nul</code>
+                <div>Copia el auxiliar <code>Controles_Windows10_30_Aux.ps1</code> junto a la carpeta local para que siempre esté disponible en cada ciclo.</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Sección 4 y 5 — Integración de 30 Controles, Envío FTP con <code>curl</code> y Bucle</summary>
+          <div class="details-body">
+            <div class="line-list">
+              <div class="line-item">
+                <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PS_AUX_LOCAL%" -OutputDir "%DIR_30%" -Student "%ESTUDIANTE%" -Group "%GRUPO%"</code>
+                <div>Ejecuta la auditoría de 30 controles en modo desatendido y escribe <code>Informe_30_controles.txt</code>, <code>Matriz_30_controles.csv</code> y <code>Variables_SET.txt</code> con nombres fijos.</div>
+              </div>
+              <div class="line-item">
+                <code>type "%DIR_30%\Informe_30_controles.txt" &gt;&gt; "%ARCHIVO_TXT%"</code>
+                <div>El comando <code>type</code> lee el archivo generado por PowerShell y lo anexa (<code>&gt;&gt;</code>) dentro de <code>datos_%USERNAME%.txt</code>, consolidando todo en un único informe.</div>
+              </div>
+              <div class="line-item">
+                <code>curl -s --ftp-pasv --connect-timeout 15 --ftp-create-dirs -u "%FTP_USER%:%FTP_PASS%" -T "%ARCHIVO_TXT%" "%FTP_DEST%/%TXT_NAME%"</code>
+                <div>
+                  <strong>Desglose de cada flag de <code>curl</code> (nativo en Windows 10 Pro):</strong><br>
+                  • <code>-s</code>: silencioso (sin barra de progreso).<br>
+                  • <code>--ftp-pasv</code>: modo FTP pasivo (esencial detrás del NAT de una VM).<br>
+                  • <code>--connect-timeout 15</code>: aborta si el servidor no responde en 15s.<br>
+                  • <code>--ftp-create-dirs</code>: crea automáticamente <code>CabarcasKeiner_30Nov2026/</code> en el servidor si no existe o si alguien la borra.<br>
+                  • <code>-u user:pass</code>: autenticación FTP.<br>
+                  • <code>-T archivo</code>: sube (upload/PUT) el archivo local hacia la URL remota.
+                </div>
+              </div>
+              <div class="line-item">
+                <code>if !errorlevel! equ 0 (echo [OK]...) else (echo [ERR]...)</code>
+                <div>Usa <code>!errorlevel!</code> (con signos de exclamación) porque está dentro de un bloque <code>if (...)</code>; si usara <code>%errorlevel%</code> leería el valor viejo de antes de entrar al <code>if</code>.</div>
+              </div>
+              <div class="line-item">
+                <code>timeout /t %INTERVALO% /nobreak &gt;nul&#10;goto BUCLE</code>
+                <div>Espera 30 segundos y regresa a la etiqueta <code>:BUCLE</code>, incrementando <code>set /a CICLO+=1</code>.</div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 4: LOS 7 GRUPOS DE DIAGNOSTICO                             -->
+      <!-- ================================================================== -->
+      <section id="siete-grupos" class="block">
+        <h2>4. Los 7 Grupos de Diagnóstico Explicados al Detalle</h2>
+
+        <details class="searchable">
+          <summary>Grupo 1 — Identificación del Equipo (Variables Nativas de Windows)</summary>
+          <div class="details-body">
+            <p>Usa variables de entorno precargadas por Windows sin necesidad de invocar procesos externos:</p>
+            <ul>
+              <li><code>%USERNAME%</code>: cuenta de usuario que inició sesión.</li>
+              <li><code>%COMPUTERNAME%</code>: nombre NetBIOS del equipo.</li>
+              <li><code>%USERDOMAIN%</code>: dominio de Active Directory o nombre del equipo si está en grupo de trabajo (Workgroup).</li>
+              <li><code>%DATE%</code> y <code>%TIME%</code>: fecha y hora según la configuración regional de Windows.</li>
+              <li><code>%USERPROFILE%</code>: ruta de la carpeta personal (ej. <code>C:\Users\Keiner</code>).</li>
+              <li><code>%OS%</code>: familia del sistema (en Windows 10 siempre devuelve <code>Windows_NT</code>).</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Grupo 2 — Hardware (Consultas CIM / WMI)</summary>
+          <div class="details-body">
+            <p>Usa <code>Get-CimInstance</code> (reemplazo moderno de <code>wmic</code> / <code>Get-WmiObject</code> en Windows 10) sobre clases WMI estándar:</p>
+            <ul>
+              <li><code>Win32_BaseBoard</code>: fabricante, modelo y serial de la placa base (en VM suele mostrar <code>VirtualBox</code> o <code>VMware</code>).</li>
+              <li><code>Win32_Processor</code>: nombre del procesador, núcleos físicos (<code>NumberOfCores</code>) y procesadores lógicos (<code>NumberOfLogicalProcessors</code>).</li>
+              <li><code>Win32_ComputerSystem</code>: <code>TotalPhysicalMemory</code> viene en bytes; se divide por <code>1GB</code> y se redondea a 2 decimales con <code>[math]::Round(..., 2)</code>.</li>
+              <li><code>Win32_BIOS</code>: número de serie del firmware BIOS/UEFI.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Grupo 3 — Sistema Operativo y Usuarios Locales</summary>
+          <div class="details-body">
+            <ul>
+              <li><code>ver</code>: comando interno de CMD que imprime la versión y compilación de Windows (ej. <code>10.0.19045.xxxx</code>).</li>
+              <li><code>%PROCESSOR_ARCHITECTURE%</code>: arquitectura del proceso (<code>AMD64</code> en sistemas de 64 bits).</li>
+              <li><code>Win32_OperatingSystem</code>: entrega <code>Caption</code> (ej. Microsoft Windows 10 Pro), <code>InstallDate</code> y <code>LastBootUpTime</code> (último arranque).</li>
+              <li><code>net user</code>: lista todas las cuentas locales del equipo.</li>
+              <li><code>Get-LocalGroup -SID 'S-1-5-32-544' | Get-LocalGroupMember</code>: <strong>truco clave de examen</strong>. <code>S-1-5-32-544</code> es el <strong>SID universal del grupo Administradores</strong>; funciona idéntico sin importar si Windows está en español (<em>Administradores</em>) o inglés (<em>Administrators</em>).</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Grupo 4 — Configuración de Red</summary>
+          <div class="details-body">
+            <ul>
+              <li><code>ipconfig /all</code>: IPv4, IPv6, máscara de subred, puerta de enlace (Gateway), servidores DNS, DHCP y dirección física (MAC) de todos los adaptadores.</li>
+              <li><code>getmac /v</code>: lista detallada de direcciones MAC y su estado de transporte.</li>
+              <li><code>route print</code>: tabla de enrutamiento local (muestra la ruta por defecto <code>0.0.0.0</code> hacia el gateway).</li>
+              <li><code>arp -a</code>: caché ARP (mapeo entre direcciones IP locales y direcciones MAC de la LAN).</li>
+              <li><code>tracert -d -h 12 -w 500 8.8.8.8</code>: trazado de saltos hasta Google DNS; <code>-d</code> evita resolución DNS inversa (más rápido), <code>-h 12</code> limita a 12 saltos, <code>-w 500</code> espera máximo 500ms por salto.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Grupo 5 — Conexiones, Procesos y Consumo de RAM/CPU</summary>
+          <div class="details-body">
+            <ul>
+              <li><code>netstat -ano -p TCP</code>:
+                <code>-a</code> todas las conexiones y puertos en escucha,
+                <code>-n</code> direcciones numéricas (no resuelve nombres),
+                <code>-o</code> muestra el <strong>PID</strong> (Process ID) dueño del socket,
+                <code>-p TCP</code> filtra solo protocolo TCP.</li>
+              <li><code>ESTABLISHED</code> vs <code>LISTENING</code>: <code>ESTABLISHED</code> = conexión activa en curso; <code>LISTENING</code> = puerto abierto esperando conexiones entrantes.</li>
+              <li><code>tasklist</code> y <code>tasklist /svc</code>: lista procesos activos y qué servicios de Windows aloja cada proceso (especialmente <code>svchost.exe</code>).</li>
+              <li><strong>Proceso con más RAM:</strong> ordena <code>Get-Process</code> por <code>WorkingSet64</code> descendente y toma el primero convertido a MB (<code>/1MB</code>).</li>
+              <li><strong>Proceso con más CPU (ventana de 2 segundos):</strong> toma una foto del tiempo acumulado de CPU (<code>$_.CPU</code>) por PID, duerme 2 segundos (<code>Start-Sleep -Seconds 2</code>), calcula la diferencia <code>(CPU_final - CPU_inicial) / dt * 100 / ProcessorCount</code> y saca el mayor. <em>Concepto clave:</em> <code>$_.CPU</code> es tiempo acumulado desde que inició el proceso, NO porcentaje instantáneo; por eso se requieren 2 mediciones separadas.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Grupo 6 — Servicios de Conexión Remota (Puertos 23, 21, 22, 3389, 445)</summary>
+          <div class="details-body">
+            <div class="callout warn">
+              <strong>Concepto favorito de parcial:</strong> Tener el <strong>cliente</strong> instalado (<code>where ssh</code>, <code>where ftp</code>) NO significa que el equipo tenga el <strong>servidor</strong> activo. Y tener un puerto en <code>LISTENING</code> localmente NO garantiza acceso desde otra máquina si el Firewall lo bloquea. Por eso se evalúan las 3 capas: <strong>Cliente</strong> (<code>where</code>), <strong>Servicio</strong> (<code>sc query</code>) y <strong>Puerto</strong> (<code>netstat</code>).
+            </div>
+            <table>
+              <thead>
+                <tr><th>Protocolo</th><th>Puerto TCP</th><th>Servicio Windows</th><th>Qué verifica el script</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Telnet</strong></td><td><code>23</code></td><td><code>TlntSvr</code></td><td><code>where telnet</code>, <code>sc query TlntSvr</code>, puerto <code>:23</code>. (Texto plano, inseguro).</td></tr>
+                <tr><td><strong>FTP</strong></td><td><code>21</code></td><td><code>FTPSVC</code></td><td><code>where ftp</code>, <code>sc query FTPSVC</code>, puerto <code>:21</code>.</td></tr>
+                <tr><td><strong>SSH / SFTP</strong></td><td><code>22</code></td><td><code>sshd</code></td><td><code>where ssh</code>, <code>where sftp</code>, <code>sc query sshd</code>, puerto <code>:22</code>. (SFTP corre sobre SSH).</td></tr>
+                <tr><td><strong>RDP</strong></td><td><code>3389</code></td><td><code>TermService</code></td><td>Valor de registro <code>fDenyTSConnections</code> (<code>1</code>=bloqueado, <code>0</code>=permitido), servicio y puerto <code>:3389</code>.</td></tr>
+                <tr><td><strong>SMB</strong></td><td><code>445</code></td><td><code>LanmanServer</code></td><td>Servicio de compartición de archivos de Windows y puerto <code>:445</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details class="searchable">
+          <summary>Grupo 7 — Almacenamiento, Inicio Automático y Sesiones SMB</summary>
+          <div class="details-body">
+            <ul>
+              <li><code>Win32_LogicalDisk -Filter 'DriveType=3'</code>: <code>DriveType=3</code> filtra únicamente <strong>discos locales fijos</strong> (excluye USB, CD/DVD y unidades de red) y calcula Total y Libre en GB.</li>
+              <li><strong>Tamaño de Mis Imágenes:</strong> usa <code>[Environment]::GetFolderPath('MyPictures')</code> para encontrar la carpeta real incluso si fue movida o está en español, y suma <code>Length</code> recursivamente con <code>Measure-Object</code>.</li>
+              <li><code>reg query "...\CurrentVersion\Run"</code> (en <code>HKCU</code> y <code>HKLM</code>): muestra programas configurados para ejecutarse automáticamente al iniciar sesión (<code>HKCU</code> = usuario actual; <code>HKLM</code> = todos los usuarios del equipo).</li>
+              <li><code>net session</code>: muestra sesiones SMB entrantes activas de otros equipos conectados a recursos compartidos de esta PC (requiere permisos de Administrador).</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 5: LOS 30 CONTROLES DE AUDITORIA                           -->
+      <!-- ================================================================== -->
+      <section id="treinta-controles" class="block">
+        <h2>5. Los 30 Controles de Auditoría de Windows 10 Pro</h2>
+        <div class="card">
+          <p>Evaluados por <code>Controles_Windows10_30_Aux.ps1</code> en modo <strong>solo lectura</strong>. Cada control produce uno de tres estados:
+            <span class="badge b-ok">CUMPLE</span> (configuración segura verificada),
+            <span class="badge b-err">NO CUMPLE</span> (brecha confirmada), o
+            <span class="badge b-warn">REVISAR</span> (depende de contexto organizacional, hardware virtualizado o requiere validación manual).
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Área</th>
+                <th>Control</th>
+                <th>Qué consulta (Fuente Técnica)</th>
+                <th>Criterio CUMPLE / Por qué importa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="searchable"><td><strong>01</strong></td><td>Sistema</td><td>Windows 10 versión 22H2</td><td><code>Win32_OperatingSystem.BuildNumber</code></td><td><code>Build &ge; 19045</code>. Versiones anteriores carecen de parches de seguridad.</td></tr>
+              <tr class="searchable"><td><strong>02</strong></td><td>Sistema</td><td>Cobertura de soporte (ESU)</td><td>Verificación manual / política</td><td>Siempre <span class="badge b-warn">REVISAR</span>: soporte general de W10 acabó el 14-oct-2025; ESU no es detectable fiable por script simple.</td></tr>
+              <tr class="searchable"><td><strong>03</strong></td><td>Sistema</td><td>Actualizaciones recientes</td><td><code>Get-HotFix</code></td><td><span class="badge b-warn">REVISAR</span>: muestra último KB instalado; no lista todas las actualizaciones acumulativas de Windows Update.</td></tr>
+              <tr class="searchable"><td><strong>04</strong></td><td>Firewall</td><td>Firewall perfil Domain</td><td><code>Get-NetFirewallProfile -Name Domain</code></td><td><code>Enabled = True</code>. Filtra tráfico en redes corporativas con dominio AD.</td></tr>
+              <tr class="searchable"><td><strong>05</strong></td><td>Firewall</td><td>Firewall perfil Private</td><td><code>Get-NetFirewallProfile -Name Private</code></td><td><code>Enabled = True</code>. Protege el equipo en redes confiables (casa/oficina).</td></tr>
+              <tr class="searchable"><td><strong>06</strong></td><td>Firewall</td><td>Firewall perfil Public</td><td><code>Get-NetFirewallProfile -Name Public</code></td><td><code>Enabled = True</code>. Perfil más estricto para Wi-Fi públicos o redes no confiables.</td></tr>
+              <tr class="searchable"><td><strong>07</strong></td><td>Defender</td><td>Antivirus activo</td><td><code>Get-MpComputerStatus.AntivirusEnabled</code></td><td><code>True</code>. Verifica que el motor antimalware esté operando.</td></tr>
+              <tr class="searchable"><td><strong>08</strong></td><td>Defender</td><td>Protección en tiempo real</td><td><code>RealTimeProtectionEnabled</code></td><td><code>True</code>. Escanea archivos y procesos al ejecutarse, no solo bajo demanda.</td></tr>
+              <tr class="searchable"><td><strong>09</strong></td><td>Defender</td><td>Protección de comportamiento</td><td><code>BehaviorMonitorEnabled</code></td><td><code>True</code>. Detecta acciones sospechosas en memoria/procesos sin depender solo de firmas.</td></tr>
+              <tr class="searchable"><td><strong>10</strong></td><td>Defender</td><td>Protección PUA</td><td><code>PUAProtection</code></td><td><code>1</code> (Habilitado). Bloquea adware y software potencialmente no deseado.</td></tr>
+              <tr class="searchable"><td><strong>11</strong></td><td>Acceso remoto</td><td>RDP deshabilitado</td><td><code>HKLM:\...\Terminal Server\fDenyTSConnections</code></td><td><code>1</code> (deshabilitado). Reduce superficie de ataque por fuerza bruta al puerto 3389.</td></tr>
+              <tr class="searchable"><td><strong>12</strong></td><td>Acceso remoto</td><td>RDP exige NLA</td><td><code>...\RDP-Tcp\UserAuthentication</code></td><td><code>1</code> (o RDP apagado). <em>Network Level Authentication</em> autentica antes de abrir sesión gráfica, mitigando ataques pre-auth.</td></tr>
+              <tr class="searchable"><td><strong>13</strong></td><td>SMB</td><td>SMBv1 deshabilitado</td><td><code>Get-SmbServerConfiguration.EnableSMB1Protocol</code></td><td><code>False</code>. SMBv1 es obsoleto y vulnerable a exploits críticos (ej. EternalBlue / WannaCry).</td></tr>
+              <tr class="searchable"><td><strong>14</strong></td><td>SMB</td><td>Firma SMB en servidor</td><td><code>Get-SmbServerConfiguration.RequireSecuritySignature</code></td><td><code>True</code>. Evita ataques <em>Man-in-the-Middle</em> y <em>SMB Relay</em> en la red local.</td></tr>
+              <tr class="searchable"><td><strong>15</strong></td><td>SMB</td><td>Firma SMB en cliente</td><td><code>Get-SmbClientConfiguration.RequireSecuritySignature</code></td><td><code>True</code>. Garantiza que el cliente también exija paquetes SMB firmados.</td></tr>
+              <tr class="searchable"><td><strong>16</strong></td><td>Acceso remoto</td><td>WinRM no expuesto</td><td><code>Get-Service WinRM</code></td><td><span class="badge b-warn">REVISAR</span>. WinRM permite administración remota PowerShell (puertos 5985/5986); solo debe correr si se usa.</td></tr>
+              <tr class="searchable"><td><strong>17</strong></td><td>Cuentas</td><td>UAC habilitado</td><td><code>HKLM:\...\Policies\System\EnableLUA</code></td><td><code>1</code>. Evita que programas ejecuten cambios de administrador sin consentimiento.</td></tr>
+              <tr class="searchable"><td><strong>18</strong></td><td>Cuentas</td><td>UAC solicita confirmación</td><td><code>ConsentPromptBehaviorAdmin</code></td><td>Distinto de <code>0</code> (<code>0</code> eleva en silencio sin avisar).</td></tr>
+              <tr class="searchable"><td><strong>19</strong></td><td>Cuentas</td><td>UAC en escritorio seguro</td><td><code>PromptOnSecureDesktop</code></td><td><code>1</code>. Aísla el diálogo de UAC para que malware en sesión de usuario no pueda hacer clic por ti.</td></tr>
+              <tr class="searchable"><td><strong>20</strong></td><td>Cuentas</td><td>Cuenta Invitado deshabilitada</td><td><code>Get-LocalUser</code> (SID terminado en <code>-501</code>)</td><td><code>Enabled = False</code>. Evita accesos anónimos/sin contraseña al equipo.</td></tr>
+              <tr class="searchable"><td><strong>21</strong></td><td>Cuentas</td><td>Admin integrado deshabilitado</td><td><code>Get-LocalUser</code> (SID terminado en <code>-500</code>)</td><td><code>Enabled = False</code>. La cuenta RID <code>-500</code> es objetivo conocido de fuerza bruta y no se bloquea por defecto.</td></tr>
+              <tr class="searchable"><td><strong>22</strong></td><td>Cuentas</td><td>Política de contraseñas</td><td><code>net accounts</code></td><td><span class="badge b-warn">REVISAR</span>. Muestra longitud mínima, vigencia y umbral de bloqueo de cuenta.</td></tr>
+              <tr class="searchable"><td><strong>23</strong></td><td>Cifrado</td><td>BitLocker en C:</td><td><code>Get-BitLockerVolume -MountPoint C:</code></td><td><code>ProtectionStatus = On</code>. Protege datos en reposo si roban el disco o la VM.</td></tr>
+              <tr class="searchable"><td><strong>24</strong></td><td>Arranque</td><td>Secure Boot habilitado</td><td><code>Confirm-SecureBootUEFI</code></td><td><code>True</code>. Impide carga de <em>bootkits</em> o controladores sin firma válida. En VM con BIOS heredada da <span class="badge b-warn">REVISAR</span>.</td></tr>
+              <tr class="searchable"><td><strong>25</strong></td><td>Arranque</td><td>TPM disponible y listo</td><td><code>Get-Tpm</code></td><td><code>TpmPresent = True</code> y <code>TpmReady = True</code>. Almacena claves criptográficas (BitLocker/Windows Hello). En VM requiere vTPM.</td></tr>
+              <tr class="searchable"><td><strong>26</strong></td><td>Auditoría</td><td>Políticas de auditoría</td><td><code>auditpol.exe /get /category:*</code></td><td><span class="badge b-warn">REVISAR</span>. Define qué eventos se registran en el Visor de Eventos (inicios de sesión, cambios de cuentas).</td></tr>
+              <tr class="searchable"><td><strong>27</strong></td><td>Auditoría</td><td>PowerShell Script Block Logging</td><td><code>...\PowerShell\ScriptBlockLogging\EnableScriptBlockLogging</code></td><td><code>1</code>. Registra en logs el contenido real de scripts PowerShell ejecutados (clave para forense).</td></tr>
+              <tr class="searchable"><td><strong>28</strong></td><td>Recursos</td><td>Comparticiones SMB no admin</td><td><code>Get-SmbShare</code> (sin <code>$</code> final)</td><td><span class="badge b-warn">REVISAR</span>. Filtra recursos ocultos del sistema (<code>C$</code>, <code>ADMIN$</code>, <code>IPC$</code>) para auditar carpetas compartidas por usuarios.</td></tr>
+              <tr class="searchable"><td><strong>29</strong></td><td>Servicios</td><td>RemoteRegistry deshabilitado</td><td><code>Get-Service RemoteRegistry</code></td><td><code>Stopped</code> y <code>Disabled</code>. Impide que equipos remotos modifiquen el Registro de Windows por red.</td></tr>
+              <tr class="searchable"><td><strong>30</strong></td><td>Dispositivos</td><td>Restricción de AutoRun</td><td><code>...\Policies\Explorer\NoDriveTypeAutoRun</code></td><td>Bits bajos = <code>0xFF</code> (255). Bloquea ejecución automática desde USB/medios extraíbles.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 6: COMANDOS DEL TABLERO                                    -->
+      <!-- ================================================================== -->
+      <section id="tablero" class="block">
+        <h2>6. Comandos Adicionales del Tablero (Respaldo, Atributos y Registro)</h2>
+        <div class="card searchable">
+          <p>En el FTP de otros grupos se observaron tres puntos adicionales de administración en Windows. Aquí tienes su explicación y cómo revertirlos limpiamente en la VM:</p>
+          <pre><button class="copy-btn" type="button">Copiar</button><code>:: 1. Copia de respaldo y verificacion dentro de :BUCLE
+set "CARPETA_RESPALDO=C:\ProgramData\Respaldo_SO"
+if not exist "%CARPETA_RESPALDO%" mkdir "%CARPETA_RESPALDO%"
+copy /Y "%~f0" "%CARPETA_RESPALDO%\respaldo.bat" &gt;nul
+
+:: Dentro de :BUCLE (si borran el script principal, se restaura desde respaldo):
+if not exist "%SCRIPT_COPIA%" copy /Y "%CARPETA_RESPALDO%\respaldo.bat" "%SCRIPT_COPIA%" &gt;nul
+
+:: 2. Atributos de carpeta/archivo (attrib)
+attrib +h "%CARPETA_LOCAL%"        &amp; rem Oculta la carpeta (+h = hidden)
+attrib -h -s "%CARPETA_LOCAL%"     &amp; rem Vuelve visible la carpeta (-h -s)
+
+:: 3. Registro de inicio automatico del usuario actual (HKCU no pide Admin)
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "%BASE_NAME%" /t REG_SZ /d "\"%SCRIPT_COPIA%\"" /f
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "%BASE_NAME%" /f</code></pre>
+          <div class="callout">
+            <strong>Diferencia entre <code>HKCU</code> y <code>HKLM</code> en el Registro:</strong><br>
+            • <code>HKCU</code> (<em>HKEY_CURRENT_USER</em>): aplica solo al usuario que inició sesión y <strong>no requiere</strong> permisos de Administrador.<br>
+            • <code>HKLM</code> (<em>HKEY_LOCAL_MACHINE</em>): aplica a todos los usuarios del equipo y <strong>sí exige</strong> consola elevada como Administrador.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 7: PREGUNTAS DE SUSTENTACION                               -->
+      <!-- ================================================================== -->
+      <section id="sustentacion" class="block">
+        <h2>7. Banco de Preguntas de Sustentación (Con Respuesta Directa)</h2>
+
+        <details class="searchable">
+          <summary>P1. ¿Por qué usaste <code>%USERNAME%</code> y no escribiste el nombre del usuario a mano?</summary>
+          <div class="details-body">Porque el punto 4.2 exige que el nombre <code>datos_&lt;usuario&gt;.txt</code> se obtenga automáticamente del sistema operativo. Si el script se corre en otra VM con otro usuario (por ejemplo <code>UsuarioPC</code> o <code>Admin</code>), <code>%USERNAME%</code> se adapta solo sin editar el código.</div>
+        </details>
+
+        <details class="searchable">
+          <summary>P2. ¿Qué pasa si ejecutas el <code>.bat</code> como Administrador y usas rutas relativas sin <code>%~dp0</code>?</summary>
+          <div class="details-body">Al elegir "Ejecutar como administrador", Windows suele iniciar <code>cmd.exe</code> en <code>C:\Windows\System32</code>. Sin <code>%~dp0</code>, el <code>.bat</code> buscaría <code>Controles_Windows10_30_Aux.ps1</code> dentro de <code>System32</code> y fallaría. Con <code>%~dp0</code> siempre apunta a la carpeta real donde está el <code>.bat</code>.</div>
+        </details>
+
+        <details class="searchable">
+          <summary>P3. ¿Para qué sirve <code>setlocal EnableDelayedExpansion</code> y cuándo se usa <code>!var!</code> en vez de <code>%var%</code>?</summary>
+          <div class="details-body">Batch expande <code>%var%</code> una sola vez al leer un bloque completo <code>if (...)</code> o <code>for (...)</code>. Si una variable (como <code>errorlevel</code>) cambia <em>dentro</em> del bloque, leer <code>%errorlevel%</code> devolvería el valor anterior. Con <code>EnableDelayedExpansion</code>, <code>!errorlevel!</code> se evalúa justo en la línea donde se ejecuta.</div>
+        </details>
+
+        <details class="searchable">
+          <summary>P4. ¿Por qué usas <code>curl --ftp-pasv --ftp-create-dirs</code> en lugar del comando clásico <code>ftp -s:</code>?</summary>
+          <div class="details-body">Porque el viejo <code>ftp.exe</code> de Windows solo usa modo activo (que suele fallar detrás del NAT de una máquina virtual o firewall) y no crea carpetas anidadas automáticamente. <code>curl.exe</code> viene incluido en Windows 10 Pro, soporta modo pasivo (<code>--ftp-pasv</code>), timeout y creación automática de directorios (<code>--ftp-create-dirs</code>).</div>
+        </details>
+
+        <details class="searchable">
+          <summary>P5. ¿Por qué algunos de los 30 controles aparecen como <code>REVISAR</code> en la VM? ¿Es un error del script?</summary>
+          <div class="details-body">No es un error. En una VM sin UEFI/vTPM, controles como Secure Boot (24), TPM (25) o BitLocker (23) no aplican igual que en hardware físico. Otros controles como ESU (02), política de contraseñas (22) o comparticiones SMB (28) dependen de la política institucional, por lo que una auditoría seria los marca como <code>REVISAR</code> en lugar de inventar un falso <code>CUMPLE</code>.</div>
+        </details>
+
+        <details class="searchable">
+          <summary>P6. ¿Por qué el Grupo 3 usa el SID <code>S-1-5-32-544</code> y los controles 20 y 21 usan <code>-501</code> y <code>-500</code>?</summary>
+          <div class="details-body">Son <strong>SIDs bien conocidos (Well-Known SIDs)</strong> independientes del idioma de Windows: <code>S-1-5-32-544</code> siempre es el grupo Administradores, el RID <code>-500</code> siempre es el Administrador integrado y el RID <code>-501</code> siempre es la cuenta Invitado (Guest). Así el script nunca falla por idioma o por renombrado de cuentas.</div>
+        </details>
+
+        <details class="searchable">
+          <summary>P7. ¿Cómo se mide el proceso con más CPU en el Grupo 5 y por qué tarda 2 segundos?</summary>
+          <div class="details-body">La propiedad <code>CPU</code> de <code>Get-Process</code> es el tiempo total de procesador acumulado desde que arrancó el proceso, no el uso actual. Para obtener el porcentaje real actual, se toma una lectura inicial, se espera 2 segundos, se resta contra la lectura final y se divide por <code>(tiempo_transcurrido * numero_de_procesadores_logicos)</code>.</div>
+        </details>
+
+        <details class="searchable">
+          <summary>P8. ¿Qué diferencia hay entre <code>2&gt;&amp;1</code> y <code>&gt;nul 2&gt;&amp;1</code>?</summary>
+          <div class="details-body"><code>&gt;&gt; archivo 2&gt;&amp;1</code> guarda tanto la salida normal (descriptor 1) como los mensajes de error (descriptor 2) dentro del archivo de reporte. <code>&gt;nul 2&gt;&amp;1</code> envía ambos al dispositivo nulo para ejecutar un comando en silencio absoluto.</div>
+        </details>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SECCION 8: CHECKLIST DIA DEL PARCIAL                               -->
+      <!-- ================================================================== -->
+      <section id="checklist" class="block">
+        <h2>8. Checklist Rápido para el Día del Parcial</h2>
+        <div class="card searchable">
+          <ol>
+            <li><strong>En tu PC real:</strong> No descomprimas los <code>.zip</code> en el host. Lleva <code>Entrega_GR01_Cabarcas_VM.zip</code> (y tu <code>.ova</code> si lo vas a importar).</li>
+            <li><strong>Antes de exportar el <code>.ova</code>:</strong> Limpia <code>C:\Prueba_GR01_Cabarcas</code> y cualquier clave de registro de prueba en <code>HKCU\...\Run</code>.</li>
+            <li><strong>Dentro de la VM Windows 10 Pro:</strong> Verifica red en modo <strong>NAT</strong> y prueba <code>ping -n 2 82.25.87.225</code> y <code>where curl</code>.</li>
+            <li><strong>Descomprime <code>Entrega_GR01_Cabarcas_VM.zip</code></strong> dentro de una carpeta en la VM (ej. Escritorio).</li>
+            <li><strong>Revisa la Sección 1 de <code>Parcial_SO_W10.bat</code>:</strong>
+              <ul>
+                <li><code>GRUPO=GR01</code>, <code>APELLIDO=Cabarcas</code>, <code>PRIMER_NOMBRE=Keiner</code>, <code>FECHA_PARCIAL=30Nov2026</code>.</li>
+                <li>Confirma si el profesor quiere solo <code>datos_%USERNAME%.txt</code> (pon <code>SUBIR_BAT=0</code>) o también el <code>.bat</code> (<code>SUBIR_BAT=1</code>).</li>
+              </ul>
+            </li>
+            <li><strong>Ejecuta <code>Parcial_SO_W10.bat</code> como Administrador</strong> y confirma los mensajes <code>[OK] Subido datos_...txt</code> en pantalla.</li>
+            <li><strong>Verificación final:</strong> Abre <code>C:\Parcial_SO_GR01\datos_&lt;tu_usuario&gt;.txt</code> para comprobar que contiene los 7 grupos + los 30 controles completos.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Expandir / Colapsar todos los acordeones (sincronizado con aria-expanded)
+    const toggleBtn = document.getElementById('toggleAllBtn');
+    const allDetails = () => Array.from(document.querySelectorAll('main details'));
+
+    function syncToggleState() {
+      const items = allDetails();
+      const allOpen = items.length > 0 && items.every(d => d.open);
+      toggleBtn.setAttribute('aria-expanded', String(allOpen));
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const expand = toggleBtn.getAttribute('aria-expanded') !== 'true';
+      allDetails().forEach(d => { d.open = expand; });
+      syncToggleState();
+    });
+
+    document.addEventListener('toggle', (e) => {
+      if (e.target instanceof HTMLDetailsElement) syncToggleState();
+    }, { capture: true });
+    syncToggleState();
+
+    // Buscador en vivo sobre tarjetas, filas de tabla y acordeones
+    const searchInput = document.getElementById('searchInput');
+    const searchStatus = document.getElementById('searchStatus');
+    const searchables = Array.from(document.querySelectorAll('.searchable'));
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        searchables.forEach(el => el.classList.remove('hidden-by-search'));
+        searchStatus.textContent = 'Mostrando todo el contenido';
+        return;
+      }
+      let matches = 0;
+      searchables.forEach(el => {
+        const hit = el.textContent.toLowerCase().includes(q);
+        el.classList.toggle('hidden-by-search', !hit);
+        if (hit) {
+          matches++;
+          if (el.tagName === 'DETAILS') el.open = true;
+        }
+      });
+      searchStatus.textContent = `${matches} coincidencia(s) para "${searchInput.value.trim()}"`;
+    });
+
+    // Botones de copiar código
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const code = btn.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          const prev = btn.textContent;
+          btn.textContent = 'Copiado';
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        } catch {
+          btn.textContent = 'Error';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+================================================================================
+ AUXILIAR: VERIFICACION Y LIMPIEZA DE LA MAQUINA VIRTUAL (WINDOWS 10 PRO)
+================================================================================
+
+1) VERIFICAR ENTORNO DENTRO DE LA VM (OPCIONAL)
+--------------------------------------------------------------------------------
+Abre CMD dentro de la VM y verifica que curl y la red funcionen:
+
+    where curl
+    ping -n 2 82.25.87.225
+
+2) IMAGENES DE PRUEBA OPCIONALES EN LA VM (SI EL PROFE LAS PIDE)
+--------------------------------------------------------------------------------
+Asegurate de tener en la VM:
+  - %USERPROFILE%\Desktop\imagen1.jpg
+  - %USERPROFILE%\Pictures\imagen2.jpg
+(O cambia los nombres en las variables IMG_ESCRITORIO e IMG_IMAGENES del .bat)
+
+3) LIMPIAR LA VM ANTES DE EXPORTAR EL .OVA O AL TERMINAR PRUEBAS
+--------------------------------------------------------------------------------
+    rd /s /q C:\Prueba_GR01_Cabarcas
+    rd /s /q C:\Parcial_SO_GR01
+
+Si probaste la entrada de registro de inicio automatico (HKCU\...\Run), borrala:
+    reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "Prueba_GR01_Cabarcas_%COMPUTERNAME%" /f
